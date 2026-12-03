@@ -1,0 +1,68 @@
+[
+  {
+    "ma_thuong_hieu": "fb_1",
+    "ten_thuong_hieu": "ROYAL CANIN",
+    "quoc_gia": "Pháp",
+    "danh_gia": 4.9,
+    "nguoi_theo_doi": "15.2k",
+    "thong_tin_uu_dai": "🎫 Voucher 50K • Mua 1 tặng 1 snack mèo",
+    "so_luong_san_pham": "120+ sản phẩm sẵn kho",
+    "logo_text": "RC",
+    "mo_ta_thuong_hieu": "Thương hiệu thức ăn thú cưng hàng đầu thế giới từ Pháp"
+  },
+  {
+    "ma_thuong_hieu": "fb_2",
+    "ten_thuong_hieu": "INABA CIAO",
+    "quoc_gia": "Nhật Bản",
+    "danh_gia": 5.0,
+    "nguoi_theo_doi": "24.8k",
+    "thong_tin_uu_dai": "🎫 Đồng giá 15K thứ 6 hàng tuần • Súp thưởng số 1",
+    "so_luong_san_pham": "85+ vị súp thưởng",
+    "logo_text": "CIAO",
+    "mo_ta_thuong_hieu": "Chuyên súp thưởng và snack cao cấp cho mèo từ Nhật Bản"
+  },
+  {
+    "ma_thuong_hieu": "fb_3",
+    "ten_thuong_hieu": "SMARTHEART & ME-O",
+    "quoc_gia": "Thái Lan",
+    "danh_gia": 4.8,
+    "nguoi_theo_doi": "18.9k",
+    "thong_tin_uu_dai": "⚡ Giảm tới 35% combo tiết kiệm cho cún miu",
+    "so_luong_san_pham": "Dinh dưỡng chuẩn hóa cho bé năng động",
+    "logo_text": "SM",
+    "mo_ta_thuong_hieu": "Thương hiệu dinh dưỡng phổ biến hàng đầu Thái Lan"
+  },
+  {
+    "ma_thuong_hieu": "pb_1",
+    "ten_thuong_hieu": "Orijen",
+    "quoc_gia": "Canada",
+    "danh_gia": 4.9,
+    "nguoi_theo_doi": "12.4k",
+    "thong_tin_uu_dai": "Giảm 10% đơn đầu tiên",
+    "so_luong_san_pham": "85+ món",
+    "logo_text": "OR",
+    "mo_ta_thuong_hieu": "Thức ăn sinh học chất lượng cao cho chó mèo"
+  },
+  {
+    "ma_thuong_hieu": "pb_2",
+    "ten_thuong_hieu": "Acana",
+    "quoc_gia": "Canada",
+    "danh_gia": 4.8,
+    "nguoi_theo_doi": "10.1k",
+    "thong_tin_uu_dai": "Tặng quà khi mua gói lớn",
+    "so_luong_san_pham": "90+ món",
+    "logo_text": "AC",
+    "mo_ta_thuong_hieu": "Dinh dưỡng tự nhiên từ thịt tươi nguyên chất"
+  },
+  {
+    "ma_thuong_hieu": "pb_5",
+    "ten_thuong_hieu": "Wanpy",
+    "quoc_gia": "Trung Quốc",
+    "danh_gia": 4.7,
+    "nguoi_theo_doi": "14.3k",
+    "thong_tin_uu_dai": "Mua 3 tặng 1 pate",
+    "so_luong_san_pham": "110+ món",
+    "logo_text": "WP",
+    "mo_ta_thuong_hieu": "Đồ ăn vặt và pate ngon miệng cho chó mèo"
+  }
+]
