@@ -19,7 +19,7 @@ import com.example.petshopadminstaff.data.PetShopRepository
 import com.example.petshopadminstaff.ui.theme.*
 
 @Composable
-fun SupportReportsScreen(initialSection: String = "Hỗ trợ", isStaffOnly: Boolean = false) {
+fun SupportReportsScreen(initialSection: String = "Hỗ trợ", isStaffOnly: Boolean = false, onLogout: () -> Unit) {
     var selectedSection by remember { mutableStateOf(initialSection) }
 
     Column(
@@ -39,7 +39,7 @@ fun SupportReportsScreen(initialSection: String = "Hỗ trợ", isStaffOnly: Boo
                 Text(text = if (isStaffOnly) "Yêu cầu hỗ trợ" else "Quản trị & Hỗ trợ", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
             }
             Button(
-                onClick = { },
+                onClick = onLogout,
                 colors = ButtonDefaults.buttonColors(containerColor = SecondarySurface),
                 shape = RoundedCornerShape(10.dp),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
@@ -219,11 +219,14 @@ fun StaffSection() {
 
 @Composable
 fun StoreSection() {
+    var seedStatus by remember { mutableStateOf("") }
+    var isSeeding by remember { mutableStateOf(false) }
+
     Column(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(text = "Thông tin cửa hàng & Chi nhánh", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+        Text(text = "Thông tin cửa hàng & Đồng bộ dữ liệu", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(14.dp),
@@ -264,6 +267,35 @@ fun StoreSection() {
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
+
+                // Seed Button for uploading initial asset data to Firebase
+                Button(
+                    onClick = {
+                        isSeeding = true
+                        seedStatus = "Đang tải dữ liệu lên Firebase..."
+                        PetShopRepository.seedAllDataToFirebase { _, message ->
+                            isSeeding = false
+                            seedStatus = message
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = SecondarySoftText),
+                    enabled = !isSeeding
+                ) {
+                    Text(
+                        text = if (isSeeding) "Đang tải lên..." else "📥 Tải toàn bộ dữ liệu mẫu lên Firebase",
+                        fontWeight = FontWeight.Bold,
+                        color = OnPrimary
+                    )
+                }
+
+                if (seedStatus.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(text = seedStatus, fontSize = 12.sp, color = SuccessText)
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
                 Button(
                     onClick = { },
                     modifier = Modifier.fillMaxWidth(),

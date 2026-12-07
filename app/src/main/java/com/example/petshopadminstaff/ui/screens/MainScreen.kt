@@ -10,7 +10,7 @@ import androidx.compose.ui.unit.sp
 import com.example.petshopadminstaff.ui.theme.*
 
 @Composable
-fun MainScreen(role: String) {
+fun MainScreen(role: String, onLogout: () -> Unit) {
     var selectedTab by remember { mutableIntStateOf(0) }
     val isManager = role == "Quản lý"
 
@@ -96,11 +96,12 @@ fun MainScreen(role: String) {
                     0 -> DashboardScreen(
                         role = role,
                         onNavigateToOrders = { selectedTab = 1 },
-                        onNavigateToProducts = { selectedTab = 2 }
+                        onNavigateToProducts = { selectedTab = 2 },
+                        onLogout = onLogout
                     )
-                    1 -> OrderManagementScreen()
-                    2 -> ProductManagementScreen(isStaff = true)
-                    3 -> SupportReportsScreen(initialSection = "Hỗ trợ", isStaffOnly = true)
+                    1 -> OrderManagementScreen(onLogout = onLogout)
+                    2 -> ProductManagementScreen(isStaff = true, onLogout = onLogout)
+                    3 -> SupportReportsScreen(initialSection = "Hỗ trợ", isStaffOnly = true, onLogout = onLogout)
                 }
             } else {
                 // Manager Screens
@@ -108,11 +109,12 @@ fun MainScreen(role: String) {
                     0 -> DashboardScreen(
                         role = role,
                         onNavigateToOrders = { selectedTab = 2 },
-                        onNavigateToProducts = { selectedTab = 1 }
+                        onNavigateToProducts = { selectedTab = 1 },
+                        onLogout = onLogout
                     )
-                    1 -> ProductManagementScreen(isStaff = false)
-                    2 -> OrderManagementScreen()
-                    3 -> SupportReportsScreen(initialSection = "Báo cáo", isStaffOnly = false)
+                    1 -> ProductManagementScreen(isStaff = false, onLogout = onLogout)
+                    2 -> OrderManagementScreen(onLogout = onLogout)
+                    3 -> SupportReportsScreen(initialSection = "Báo cáo", isStaffOnly = false, onLogout = onLogout)
                 }
             }
         }

@@ -26,7 +26,7 @@ data class OrderItem(
     val soDienThoaiNguoiGiao: String,
     val diaChiGiaoHang: String,
     val tongTienDonHang: String,
-    val trangThaiDonHang: String, // Chờ xác nhận, Đang chuẩn bị, Đang giao, Đã hoàn thành, Đã hủy
+    var trangThaiDonHang: String, // Chờ xác nhận, Đang chuẩn bị, Đang giao, Đã hoàn thành, Đã hủy
     val ngayDatHang: String,
     val tenNguoiNhan: String,
     val sdtNguoiNhan: String,
