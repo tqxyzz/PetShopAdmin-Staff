@@ -42,7 +42,13 @@ class MainActivity : ComponentActivity() {
                             }
                         )
                     } else {
-                        MainScreen(role = userRole)
+                        MainScreen(
+                            role = userRole,
+                            onLogout = {
+                                FirebaseAuth.getInstance().signOut()
+                                isLoggedIn = false
+                            }
+                        )
                     }
                 }
             }

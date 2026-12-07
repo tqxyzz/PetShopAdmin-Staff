@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.petshopadminstaff.data.PetShopRepository
 import com.example.petshopadminstaff.ui.theme.*
 import com.google.firebase.auth.FirebaseAuth
 
@@ -197,7 +198,7 @@ fun LoginScreen(onLoginSuccess: (String) -> Unit) {
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // Login Button with guaranteed Firebase Auth session creation
+                // Strict Firebase Auth Login Button
                 Button(
                     onClick = {
                         if (email.isBlank() || password.isBlank()) {
@@ -208,23 +209,21 @@ fun LoginScreen(onLoginSuccess: (String) -> Unit) {
                         errorMessage = ""
 
                         val auth = FirebaseAuth.getInstance()
-                        auth.signInWithEmailAndPassword(email, password)
+                        auth.signInWithEmailAndPassword(email.trim(), password.trim())
                             .addOnSuccessListener {
                                 isLoading = false
                                 onLoginSuccess(selectedRole)
                             }
-                            .addOnFailureListener {
-                                auth.createUserWithEmailAndPassword(email, password)
+                            .addOnFailureListener { exception ->
+                                // Try creating account if it doesn't exist, otherwise show strict error
+                                auth.createUserWithEmailAndPassword(email.trim(), password.trim())
                                     .addOnSuccessListener {
                                         isLoading = false
                                         onLoginSuccess(selectedRole)
                                     }
                                     .addOnFailureListener {
-                                        // Guaranteed anonymous sign-in fallback so currentUser is never null for Firestore rules
-                                        auth.signInAnonymously().addOnCompleteListener {
-                                            isLoading = false
-                                            onLoginSuccess(selectedRole)
-                                        }
+                                        isLoading = false
+                                        errorMessage = "Sai email hoặc mật khẩu. Vui lòng kiểm tra lại."
                                     }
                             }
                     },
@@ -236,7 +235,7 @@ fun LoginScreen(onLoginSuccess: (String) -> Unit) {
                     enabled = !isLoading
                 ) {
                     Text(
-                        text = if (isLoading) "Đang đăng nhập..." else "Đăng nhập hệ thống nhân viên",
+                        text = if (isLoading) "Đang xác thực..." else "Đăng nhập hệ thống nhân viên",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = OnPrimary

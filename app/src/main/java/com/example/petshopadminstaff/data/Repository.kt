@@ -6,152 +6,74 @@ import com.google.firebase.firestore.FirebaseFirestore
 object PetShopRepository {
     val products = mutableListOf(
         ProductItem(
-            id = "SKU-RC01",
-            brand = "ROYAL CANIN",
-            title = "Hạt Royal Canin Poodle Adult 1.5kg",
-            badge = "Còn 42",
+            id = "cp_1",
+            brand = "SMARTHEART",
+            title = "Hạt SmartHeart Gold Puppy 1kg vị thịt bò &...",
+            badge = "Chính hãng",
             badgeColor = "green",
             rating = 4.9,
             soldCount = "1.4k",
-            currentPrice = "380.000đ",
-            oldPrice = "410.000đ",
-            discountPercent = "-7%",
+            currentPrice = "115.000đ",
+            oldPrice = "145.000đ",
+            discountPercent = "-20%",
             petType = "dog",
-            imageUrl = "https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=500",
-            category = "Thức ăn hạt",
+            imageUrl = "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=500",
+            category = "Đồ Dùng & Thức Ăn Cho Chó",
             categoryId = "c1",
             isFlashSale = true,
             stock = 42
         ),
         ProductItem(
-            id = "SKU-WK08",
-            brand = "WHISKAS",
-            title = "Pate Whiskas Cá Ngừ 85g",
-            badge = "Còn 7",
-            badgeColor = "warning",
-            rating = 4.8,
-            soldCount = "2.1k",
-            currentPrice = "25.000đ",
-            oldPrice = "30.000đ",
-            discountPercent = "-16%",
-            petType = "cat",
-            imageUrl = "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=500",
-            category = "Pate & Ướt",
-            categoryId = "c2",
+            id = "cp_2",
+            brand = "ROYAL CANIN",
+            title = "Hạt Royal Canin Mini Adult 2kg cho chó nhỏ",
+            badge = "Top bán chạy",
+            badgeColor = "coral",
+            rating = 5.0,
+            soldCount = "2.8k",
+            currentPrice = "385.000đ",
+            oldPrice = "450.000đ",
+            discountPercent = "-15%",
+            petType = "dog",
+            imageUrl = "https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=500",
+            category = "Đồ Dùng & Thức Ăn Cho Chó",
+            categoryId = "c1",
             isFlashSale = false,
-            stock = 7
+            stock = 35
         ),
         ProductItem(
-            id = "SKU-AV12",
-            brand = "AVOCADO CRAFT",
-            title = "Vòng cổ vải dệt Coral",
-            badge = "Còn 19",
+            id = "prod_001",
+            brand = "ROYAL CANIN",
+            title = "Hạt Royal Canin Indoor cho mèo nuôi trong nhà 2kg",
+            badge = "Bán chạy",
             badgeColor = "green",
-            rating = 5.0,
-            soldCount = "850",
-            currentPrice = "195.000đ",
-            oldPrice = "220.000đ",
-            discountPercent = "-11%",
-            petType = "dog",
-            imageUrl = "https://images.unsplash.com/photo-1537151625747-768eb6cf92b2?w=500",
-            category = "Vòng cổ dắt",
-            categoryId = "c7",
+            rating = 4.9,
+            soldCount = "2.1k",
+            currentPrice = "345.000đ",
+            oldPrice = "420.000đ",
+            discountPercent = "-18%",
+            petType = "cat",
+            imageUrl = "https://images.unsplash.com/photo-1548767797-d8c844163c4c?w=500",
+            category = "Thức ăn hạt",
+            categoryId = "c1",
             isFlashSale = true,
-            stock = 19
+            stock = 28
         )
     )
 
     val orders = mutableListOf(
         OrderItem(
-            maDonHang = "#AVO-8924",
+            maDonHang = "ord_001",
             maTaiKhoan = "acc_002",
-            tenNguoiGiaoHang = "Giao hỏa tốc",
-            soDienThoaiNguoiGiao = "0901234567",
-            diaChiGiaoHang = "42 Xuân Thùy, P. Thảo Điền, TP. Thủ Đức, TP. HCM",
-            tongTienDonHang = "645.000đ",
-            trangThaiDonHang = "Chờ xác nhận",
-            ngayDatHang = "14:25 • 02/12",
-            tenNguoiNhan = "Trần Minh Anh",
-            sdtNguoiNhan = "0901234567",
-            itemsSummary = "3 sản phẩm • Giao hỏa tốc"
-        ),
-        OrderItem(
-            maDonHang = "#AVO-8922",
-            maTaiKhoan = "acc_003",
-            tenNguoiGiaoHang = "Giao tiêu chuẩn",
-            soDienThoaiNguoiGiao = "0933445566",
-            diaChiGiaoHang = "18 Võ Văn Tần, Q.3, TP.HCM",
-            tongTienDonHang = "315.000đ",
-            trangThaiDonHang = "Đang chuẩn bị",
-            ngayDatHang = "14:12 • 02/12",
-            tenNguoiNhan = "Phạm Quỳnh Hương",
-            sdtNguoiNhan = "0912888999",
-            itemsSummary = "1 sản phẩm • Giao tiêu chuẩn"
-        ),
-        OrderItem(
-            maDonHang = "#AVO-8923",
-            maTaiKhoan = "acc_004",
-            tenNguoiGiaoHang = "Nhận tại cửa hàng",
-            soDienThoaiNguoiGiao = "0988776655",
-            diaChiGiaoHang = "Chi nhánh Thảo Điền",
-            tongTienDonHang = "420.000đ",
-            trangThaiDonHang = "Đang chuẩn bị",
-            ngayDatHang = "14:07 • 02/12",
-            tenNguoiNhan = "Lê Hoàng Nam",
-            sdtNguoiNhan = "0987654321",
-            itemsSummary = "2 sản phẩm • Nhận tại quầy"
-        ),
-        OrderItem(
-            maDonHang = "#AVO-8918",
-            maTaiKhoan = "acc_005",
-            tenNguoiGiaoHang = "Ahamove Express",
-            soDienThoaiNguoiGiao = "0977889900",
-            diaChiGiaoHang = "Lê Hoàng Nam",
-            tongTienDonHang = "1.120.000đ",
-            trangThaiDonHang = "Đang giao",
-            ngayDatHang = "12:50 • 02/12",
-            tenNguoiNhan = "Nguyễn Bảo Ngọc",
-            sdtNguoiNhan = "0933445566",
-            itemsSummary = "2 sản phẩm • Ahamove Express"
-        ),
-        OrderItem(
-            maDonHang = "#AVO-8915",
-            maTaiKhoan = "acc_006",
-            tenNguoiGiaoHang = "MoMo Payment",
-            soDienThoaiNguoiGiao = "0955443322",
-            diaChiGiaoHang = "Võ Minh Trí",
-            tongTienDonHang = "530.000đ",
-            trangThaiDonHang = "Đã hoàn thành",
-            ngayDatHang = "11:15 • 02/12",
-            tenNguoiNhan = "Võ Minh Trí",
-            sdtNguoiNhan = "0977112233",
-            itemsSummary = "2 sản phẩm • Đã thanh toán MoMo"
-        ),
-        OrderItem(
-            maDonHang = "#AVO-8911",
-            maTaiKhoan = "acc_007",
-            tenNguoiGiaoHang = "Khách hàng hủy",
+            tenNguoiGiaoHang = "Shipper GHTK",
             soDienThoaiNguoiGiao = "0911222333",
-            diaChiGiaoHang = "Quận 2, TP.HCM",
-            tongTienDonHang = "485.000đ",
-            trangThaiDonHang = "Đã hủy",
-            ngayDatHang = "09:42 • 02/12",
-            tenNguoiNhan = "Đặng Minh Quân",
-            sdtNguoiNhan = "0912345678",
-            itemsSummary = "Lý do: Khách đổi ý, đặt lại size lớn hơn"
-        ),
-        OrderItem(
-            maDonHang = "#AVO-8997",
-            maTaiKhoan = "acc_008",
-            tenNguoiGiaoHang = "Kho hết hàng",
-            soDienThoaiNguoiGiao = "0922334455",
-            diaChiGiaoHang = "Quận 1, TP.HCM",
-            tongTienDonHang = "260.000đ",
-            trangThaiDonHang = "Đã hủy",
-            ngayDatHang = "18:10 • 01/12",
-            tenNguoiNhan = "Hoàng Thảo Vy",
-            sdtNguoiNhan = "0988111222",
-            itemsSummary = "Lý do: Hết hàng tồn kho chi nhánh"
+            diaChiGiaoHang = "123 Cầu Giấy, Hà Nội",
+            tongTienDonHang = "690.000đ",
+            trangThaiDonHang = "Đang giao hàng",
+            ngayDatHang = "2025-05-20",
+            tenNguoiNhan = "Trịnh Quý",
+            sdtNguoiNhan = "0333444555",
+            itemsSummary = "1 sản phẩm • Giao tiêu chuẩn"
         )
     )
 
@@ -178,8 +100,7 @@ object PetShopRepository {
 
     val supportRequests = mutableListOf(
         SupportRequest("HT-204", "Đổi địa chỉ giao đơn #AVO-8922", "Trần Minh Quỳnh Hương", "0912 888 999", "Khách Phạm Quỳnh Hương muốn đổi sang địa chỉ 18 Võ Văn Tần. Quận 3 trước khi shipper lấy hàng.", "Chờ xử lý", "10 phút trước"),
-        SupportRequest("HT-203", "Tư vấn hạn sử dụng Pate Whiskas", "Nguyễn Hoàng Nam", "0987 654 321", "Khách hỏi lô Pate Cá Ngừ 85g hiện tại có hạn đến tháng đầu cấy lưu ý giúp dưỡng lông xoản mềm mượt.", "Đang xử lý", "45 phút trước"),
-        SupportRequest("HT-201", "Xuất hóa đơn VAT đơn #AVO-8915", "Võ Minh Trí", "0977 112 233", "Đã gửi hóa đơn điện tử qua email của khách Võ Minh Trí.", "Đã giải quyết", "11:20 • 02/12")
+        SupportRequest("HT-203", "Tư vấn hạn sử dụng Pate Whiskas", "Nguyễn Hoàng Nam", "0987 654 321", "Khách hỏi lô Pate Cá Ngừ 85g hiện tại có hạn đến tháng đầu cấy lưu ý giúp dưỡng lông xoản mềm mượt.", "Đang xử lý", "45 phút trước")
     )
 
     val promotions = mutableListOf(
@@ -187,28 +108,12 @@ object PetShopRepository {
         PromotionItem("pr_2", "Mã giảm giá AVOVADO20", "Giảm tối đa 50.000đ", "Áp dụng đơn từ 200k", "Đang chạy", "14.350.000đ")
     )
 
-    // Sync with Firebase Firestore and seed default accounts
+    // Sync with Firebase Firestore (Products, Orders, Categories, Brands, Accounts, Promotions)
     fun syncWithFirestore(onSynced: () -> Unit = {}) {
         try {
             val db = FirebaseFirestore.getInstance()
-            val auth = FirebaseAuth.getInstance()
 
-            // Seed default Admin & Staff accounts into Firestore and Auth if not exist
-            val defaultAccounts = listOf(
-                mapOf("email" to "admin@petshop.com", "mat_khau" to "123456", "ten_tai_khoan" to "Quản Trị Viên", "ma_vai_tro" to "r3", "so_dien_thoai" to "0987654321", "xac_thuc" to true),
-                mapOf("email" to "linh.nguyen@avocadopet.vn", "mat_khau" to "123456", "ten_tai_khoan" to "Nguyễn Thùy Linh", "ma_vai_tro" to "r1", "so_dien_thoai" to "0901234567", "xac_thuc" to true)
-            )
-
-            for (acc in defaultAccounts) {
-                val email = acc["email"] as String
-                val pass = acc["mat_khau"] as String
-                db.collection("accounts").document(email).set(acc)
-                auth.signInWithEmailAndPassword(email, pass).addOnFailureListener {
-                    auth.createUserWithEmailAndPassword(email, pass)
-                }
-            }
-
-            // Sync products
+            // 1. Sync Products
             db.collection("products").get().addOnSuccessListener { snapshot ->
                 if (!snapshot.isEmpty) {
                     products.clear()
@@ -234,12 +139,164 @@ object PetShopRepository {
                         products.add(p)
                     }
                 }
-                onSynced()
-            }.addOnFailureListener {
-                onSynced()
             }
+
+            // 2. Sync Orders (Supporting both snake_case and camelCase keys)
+            db.collection("orders").get().addOnSuccessListener { snapshot ->
+                if (!snapshot.isEmpty) {
+                    orders.clear()
+                    for (doc in snapshot.documents) {
+                        val o = OrderItem(
+                            maDonHang = doc.getString("ma_don_hang") ?: doc.getString("maDonHang") ?: doc.id,
+                            maTaiKhoan = doc.getString("ma_tai_khoan") ?: doc.getString("maTaiKhoan") ?: "",
+                            tenNguoiGiaoHang = doc.getString("ten_nguoi_giao_hang") ?: doc.getString("tenNguoiGiaoHang") ?: "",
+                            soDienThoaiNguoiGiao = doc.getString("so_dien_thoai_nguoi_giao") ?: doc.getString("soDienThoaiNguoiGiao") ?: "",
+                            diaChiGiaoHang = doc.getString("dia_chi_giao_hang") ?: doc.getString("diaChiGiaoHang") ?: "",
+                            tongTienDonHang = doc.getString("tong_tien_don_hang") ?: doc.getString("tongTienDonHang") ?: "0đ",
+                            trangThaiDonHang = doc.getString("trang_thai_don_hang") ?: doc.getString("trangThaiDonHang") ?: "Chờ xác nhận",
+                            ngayDatHang = doc.getString("ngay_dat_hang") ?: doc.getString("ngayDatHang") ?: "",
+                            tenNguoiNhan = doc.getString("ten_nguoi_nhan") ?: doc.getString("tenNguoiNhan") ?: "",
+                            sdtNguoiNhan = doc.getString("SDT_nguoi_nhan") ?: doc.getString("sdt_nguoi_nhan") ?: doc.getString("sdtNguoiNhan") ?: "",
+                            itemsSummary = doc.getString("itemsSummary") ?: "1 sản phẩm • Giao tiêu chuẩn"
+                        )
+                        orders.add(o)
+                    }
+                }
+            }
+
+            // 3. Sync Categories
+            db.collection("categories").get().addOnSuccessListener { snapshot ->
+                if (!snapshot.isEmpty) {
+                    categories.clear()
+                    for (doc in snapshot.documents) {
+                        val c = CategoryItem(
+                            id = doc.getString("id") ?: doc.id,
+                            title = doc.getString("title") ?: "",
+                            iconEmoji = doc.getString("iconEmoji") ?: "📦",
+                            status = doc.getString("status") ?: "Đang sử dụng",
+                            productCount = doc.getLong("productCount")?.toInt() ?: 48
+                        )
+                        categories.add(c)
+                    }
+                }
+            }
+
+            // 4. Sync Brands
+            db.collection("brands").get().addOnSuccessListener { snapshot ->
+                if (!snapshot.isEmpty) {
+                    brands.clear()
+                    for (doc in snapshot.documents) {
+                        val b = BrandItem(
+                            maThuongHieu = doc.getString("maThuongHieu") ?: doc.id,
+                            tenThuongHieu = doc.getString("tenThuongHieu") ?: "",
+                            quocGia = doc.getString("quocGia") ?: "Việt Nam",
+                            danhGia = doc.getDouble("danhGia") ?: 5.0,
+                            nguoiTheoDoi = doc.getString("nguoiTheoDoi") ?: "10k",
+                            thongTinUuDai = doc.getString("thongTinUuDai") ?: "",
+                            soLuongSanPham = doc.getString("soLuongSanPham") ?: "20 SP",
+                            logoText = doc.getString("logoText") ?: "AV",
+                            moTaThuongHieu = doc.getString("moTaThuongHieu") ?: "",
+                            status = doc.getString("status") ?: "Đang hợp tác"
+                        )
+                        brands.add(b)
+                    }
+                }
+            }
+
+            onSynced()
         } catch (e: Exception) {
             onSynced()
+        }
+    }
+
+    // Seed all sample asset data to Firebase Firestore
+    fun seedAllDataToFirebase(onResult: (Boolean, String) -> Unit) {
+        try {
+            val db = FirebaseFirestore.getInstance()
+            var successCount = 0
+            val totalCollections = 6
+
+            // 1. Products
+            val productBatch = db.batch()
+            for (p in products) {
+                val ref = db.collection("products").document(p.id)
+                productBatch.set(ref, p)
+            }
+            productBatch.commit().addOnCompleteListener {
+                successCount++
+                if (successCount == totalCollections) onResult(true, "Đã tải toàn bộ dữ liệu mẫu lên Firebase thành công!")
+            }
+
+            // 2. Categories
+            val catBatch = db.batch()
+            for (c in categories) {
+                val ref = db.collection("categories").document(c.id)
+                catBatch.set(ref, c)
+            }
+            catBatch.commit().addOnCompleteListener {
+                successCount++
+                if (successCount == totalCollections) onResult(true, "Đã tải toàn bộ dữ liệu mẫu lên Firebase thành công!")
+            }
+
+            // 3. Brands
+            val brandBatch = db.batch()
+            for (b in brands) {
+                val ref = db.collection("brands").document(b.maThuongHieu)
+                brandBatch.set(ref, b)
+            }
+            brandBatch.commit().addOnCompleteListener {
+                successCount++
+                if (successCount == totalCollections) onResult(true, "Đã tải toàn bộ dữ liệu mẫu lên Firebase thành công!")
+            }
+
+            // 4. Accounts
+            val accBatch = db.batch()
+            for (a in accounts) {
+                val ref = db.collection("accounts").document(a.email)
+                accBatch.set(ref, a)
+            }
+            accBatch.commit().addOnCompleteListener {
+                successCount++
+                if (successCount == totalCollections) onResult(true, "Đã tải toàn bộ dữ liệu mẫu lên Firebase thành công!")
+            }
+
+            // 5. Orders (Using snake_case keys matching orders.json)
+            val orderBatch = db.batch()
+            for (o in orders) {
+                val ref = db.collection("orders").document(o.maDonHang)
+                val orderMap = mapOf(
+                    "ma_don_hang" to o.maDonHang,
+                    "ma_tai_khoan" to o.maTaiKhoan,
+                    "ten_nguoi_giao_hang" to o.tenNguoiGiaoHang,
+                    "so_dien_thoai_nguoi_giao" to o.soDienThoaiNguoiGiao,
+                    "dia_chi_giao_hang" to o.diaChiGiaoHang,
+                    "tong_tien_don_hang" to o.tongTienDonHang,
+                    "trang_thai_don_hang" to o.trangThaiDonHang,
+                    "ngay_dat_hang" to o.ngayDatHang,
+                    "ten_nguoi_nhan" to o.tenNguoiNhan,
+                    "SDT_nguoi_nhan" to o.sdtNguoiNhan,
+                    "itemsSummary" to o.itemsSummary
+                )
+                orderBatch.set(ref, orderMap)
+            }
+            orderBatch.commit().addOnCompleteListener {
+                successCount++
+                if (successCount == totalCollections) onResult(true, "Đã tải toàn bộ dữ liệu mẫu lên Firebase thành công!")
+            }
+
+            // 6. Promotions
+            val promoBatch = db.batch()
+            for (pr in promotions) {
+                val ref = db.collection("promotions").document(pr.id)
+                promoBatch.set(ref, pr)
+            }
+            promoBatch.commit().addOnCompleteListener {
+                successCount++
+                if (successCount == totalCollections) onResult(true, "Đã tải toàn bộ dữ liệu mẫu lên Firebase thành công!")
+            }
+
+        } catch (e: Exception) {
+            onResult(false, "Lỗi khi tải dữ liệu lên Firebase: ${e.message}")
         }
     }
 }

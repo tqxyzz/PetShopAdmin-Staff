@@ -20,7 +20,7 @@ import com.example.petshopadminstaff.data.PetShopRepository
 import com.example.petshopadminstaff.ui.theme.*
 
 @Composable
-fun DashboardScreen(role: String, onNavigateToOrders: () -> Unit, onNavigateToProducts: () -> Unit) {
+fun DashboardScreen(role: String, onNavigateToOrders: () -> Unit, onNavigateToProducts: () -> Unit, onLogout: () -> Unit) {
     var isManagerMode by remember { mutableStateOf(role == "Quản lý") }
 
     LazyColumn(
@@ -47,7 +47,7 @@ fun DashboardScreen(role: String, onNavigateToOrders: () -> Unit, onNavigateToPr
                     )
                 }
                 Button(
-                    onClick = { /* Logout */ },
+                    onClick = onLogout,
                     colors = ButtonDefaults.buttonColors(containerColor = SecondarySurface),
                     shape = RoundedCornerShape(10.dp),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
