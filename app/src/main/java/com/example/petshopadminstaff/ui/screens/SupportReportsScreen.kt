@@ -15,8 +15,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.petshopadminstaff.data.AccountItem
 import com.example.petshopadminstaff.data.PetShopRepository
 import com.example.petshopadminstaff.ui.theme.*
+import com.google.firebase.firestore.FirebaseFirestore
 
 @Composable
 fun SupportReportsScreen(initialSection: String = "Hỗ trợ", isStaffOnly: Boolean = false, onLogout: () -> Unit) {
@@ -149,6 +151,102 @@ fun SupportSection() {
 
 @Composable
 fun StaffSection() {
+    var showAddDialog by remember { mutableStateOf(false) }
+    var reloadKey by remember { mutableStateOf(0) }
+
+    val staffAccounts = remember(reloadKey, PetShopRepository.accounts.size) {
+        PetShopRepository.accounts.filter {
+            (it.maVaiTro == "r2" || it.email == "linh.nguyen@avocadopet.vn" || it.email == "pham.quoc@avocadopet.vn") &&
+            it.email != "admin@petshop.com" &&
+            it.maVaiTro != "r1"
+        }
+    }
+
+    // Add Staff Dialog States
+    var staffName by remember { mutableStateOf("") }
+    var staffEmail by remember { mutableStateOf("") }
+    var staffPhone by remember { mutableStateOf("") }
+    var staffPassword by remember { mutableStateOf("123456") }
+    var staffRoleTitle by remember { mutableStateOf("Nhân viên (NV-015)") }
+
+    if (showAddDialog) {
+        AlertDialog(
+            onDismissRequest = { showAddDialog = false },
+            title = { Text(text = "Thêm tài khoản nhân viên mới", fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = staffName,
+                        onValueChange = { staffName = it },
+                        label = { Text("Tên nhân viên") },
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = staffEmail,
+                        onValueChange = { staffEmail = it },
+                        label = { Text("Email đăng nhập") },
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = staffPhone,
+                        onValueChange = { staffPhone = it },
+                        label = { Text("Số điện thoại") },
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = staffPassword,
+                        onValueChange = { staffPassword = it },
+                        label = { Text("Mật khẩu") },
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = staffRoleTitle,
+                        onValueChange = { staffRoleTitle = it },
+                        label = { Text("Chức vụ (VD: Nhân viên ca sáng)") },
+                        singleLine = true
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (staffName.isNotBlank() && staffEmail.isNotBlank()) {
+                            val newAcc = AccountItem(
+                                maTaiKhoan = "acc_${System.currentTimeMillis()}",
+                                maVaiTro = "r2", // Staff role is strictly r2
+                                email = staffEmail.trim(),
+                                soDienThoai = staffPhone.trim(),
+                                matKhau = staffPassword.trim(),
+                                tenTaiKhoan = staffName.trim(),
+                                xacThuc = true,
+                                roleTitle = staffRoleTitle.trim()
+                            )
+                            PetShopRepository.accounts.add(newAcc)
+
+                            // Push to Firebase Firestore
+                            val db = FirebaseFirestore.getInstance()
+                            db.collection("accounts").document(newAcc.email).set(newAcc)
+
+                            staffName = ""
+                            staffEmail = ""
+                            staffPhone = ""
+                            showAddDialog = false
+                            reloadKey++
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryCTA)
+                ) {
+                    Text("Thêm mới", color = OnPrimary)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAddDialog = false }) {
+                    Text("Hủy")
+                }
+            }
+        )
+    }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -159,9 +257,9 @@ fun StaffSection() {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = "Tài khoản nhân viên hệ thống", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+                Text(text = "Tài khoản nhân viên hệ thống (${staffAccounts.size})", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
                 Button(
-                    onClick = { },
+                    onClick = { showAddDialog = true },
                     colors = ButtonDefaults.buttonColors(containerColor = PrimaryCTA),
                     shape = RoundedCornerShape(8.dp),
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
@@ -170,7 +268,7 @@ fun StaffSection() {
                 }
             }
         }
-        items(PetShopRepository.accounts) { acc ->
+        items(staffAccounts, key = { it.email }) { acc ->
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
@@ -199,7 +297,16 @@ fun StaffSection() {
                         Text(text = "SĐT: ${acc.soDienThoai}", fontSize = 11.sp, color = MutedText)
                     }
                     Button(
-                        onClick = { },
+                        onClick = {
+                            // Toggle lock / unlock status immediately
+                            acc.xacThuc = !acc.xacThuc
+                            reloadKey++
+
+                            // Update Firestore in background
+                            val db = FirebaseFirestore.getInstance()
+                            db.collection("accounts").document(acc.email)
+                                .update("xacThuc", acc.xacThuc)
+                        },
                         colors = ButtonDefaults.buttonColors(containerColor = if (acc.xacThuc) DangerBg else SuccessBg),
                         shape = RoundedCornerShape(8.dp),
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)

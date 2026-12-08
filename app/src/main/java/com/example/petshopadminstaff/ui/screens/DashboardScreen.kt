@@ -18,10 +18,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.petshopadminstaff.data.PetShopRepository
 import com.example.petshopadminstaff.ui.theme.*
+import com.google.firebase.firestore.FirebaseFirestore
 
 @Composable
 fun DashboardScreen(role: String, onNavigateToOrders: () -> Unit, onNavigateToProducts: () -> Unit, onLogout: () -> Unit) {
     var isManagerMode by remember { mutableStateOf(role == "Quản lý") }
+    var reloadKey by remember { mutableStateOf(0) }
 
     LazyColumn(
         modifier = Modifier
@@ -161,20 +163,20 @@ fun DashboardScreen(role: String, onNavigateToOrders: () -> Unit, onNavigateToPr
             ) {
                 WorkloadCard(
                     modifier = Modifier.weight(1f),
-                    count = "12",
-                    badge = "5 mới",
-                    title = "Đơn chờ xác nhận",
+                    count = "${PetShopRepository.orders.size}",
+                    badge = "Mới",
+                    title = "Đơn hàng hệ thống",
                     color = WarningBg,
                     textColor = WarningText,
                     onClick = onNavigateToOrders
                 )
                 WorkloadCard(
                     modifier = Modifier.weight(1f),
-                    count = "4",
-                    badge = "Ưu tiên",
-                    title = "Yêu cầu hỗ trợ",
-                    color = DangerBg,
-                    textColor = DangerText,
+                    count = "${PetShopRepository.products.size}",
+                    badge = "Kho",
+                    title = "Sản phẩm quản lý",
+                    color = SuccessBg,
+                    textColor = SuccessText,
                     onClick = onNavigateToProducts
                 )
             }
@@ -187,7 +189,7 @@ fun DashboardScreen(role: String, onNavigateToOrders: () -> Unit, onNavigateToPr
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = "Đơn hàng mới nhất", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+                Text(text = "Đơn hàng mới nhất ($reloadKey)", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
                 Text(
                     text = "Xem tất cả",
                     fontSize = 12.sp,
@@ -218,9 +220,9 @@ fun DashboardScreen(role: String, onNavigateToOrders: () -> Unit, onNavigateToPr
                             modifier = Modifier
                                 .clip(RoundedCornerShape(6.dp))
                                 .background(
-                                    when (order.trangThaiDonHang) {
-                                        "Chờ xác nhận" -> WarningBg
-                                        "Đang chuẩn bị" -> SecondarySurface
+                                    when {
+                                        order.trangThaiDonHang.contains("Chờ xác nhận", true) -> WarningBg
+                                        order.trangThaiDonHang.contains("Đang chuẩn bị", true) -> SecondarySurface
                                         else -> SuccessBg
                                     }
                                 )
@@ -230,17 +232,17 @@ fun DashboardScreen(role: String, onNavigateToOrders: () -> Unit, onNavigateToPr
                                 text = order.trangThaiDonHang,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = when (order.trangThaiDonHang) {
-                                    "Chờ xác nhận" -> WarningText
-                                    "Đang chuẩn bị" -> SecondarySoftText
+                                color = when {
+                                    order.trangThaiDonHang.contains("Chờ xác nhận", true) -> WarningText
+                                    order.trangThaiDonHang.contains("Đang chuẩn bị", true) -> SecondarySoftText
                                     else -> SuccessText
                                 }
                             )
                         }
                     }
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(text = "${order.tenNguoiNhan} • ${order.itemsSummary}", fontSize = 12.sp, color = SecondaryText)
-                    Text(text = "Giao hỏa tốc • ${order.ngayDatHang}", fontSize = 11.sp, color = MutedText)
+                    Text(text = "Khách hàng: ${order.tenNguoiNhan} • ${order.itemsSummary}", fontSize = 12.sp, color = SecondaryText)
+                    Text(text = "SĐT: ${order.sdtNguoiNhan} • Ngày: ${order.ngayDatHang}", fontSize = 11.sp, color = MutedText)
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -250,20 +252,27 @@ fun DashboardScreen(role: String, onNavigateToOrders: () -> Unit, onNavigateToPr
                         Text(text = order.tongTienDonHang, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = DangerText)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(
-                                onClick = { },
+                                onClick = onNavigateToOrders,
                                 colors = ButtonDefaults.buttonColors(containerColor = SecondarySurface),
                                 shape = RoundedCornerShape(8.dp),
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                             ) {
                                 Text(text = "Xem chi tiết", fontSize = 11.sp, color = SecondarySoftText)
                             }
-                            Button(
-                                onClick = { },
-                                colors = ButtonDefaults.buttonColors(containerColor = PrimaryCTA),
-                                shape = RoundedCornerShape(8.dp),
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                            ) {
-                                Text(text = "Xác nhận đơn", fontSize = 11.sp, color = OnPrimary)
+                            if (order.trangThaiDonHang.contains("Chờ xác nhận", true)) {
+                                Button(
+                                    onClick = {
+                                        order.trangThaiDonHang = "Đang chuẩn bị"
+                                        reloadKey++
+                                        FirebaseFirestore.getInstance().collection("orders").document(order.maDonHang)
+                                            .update("trang_thai_don_hang", "Đang chuẩn bị")
+                                    },
+                                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryCTA),
+                                    shape = RoundedCornerShape(8.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                                ) {
+                                    Text(text = "Xác nhận đơn", fontSize = 11.sp, color = OnPrimary)
+                                }
                             }
                         }
                     }

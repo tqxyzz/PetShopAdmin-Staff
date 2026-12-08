@@ -61,7 +61,7 @@ data class AccountItem(
     val soDienThoai: String,
     val matKhau: String,
     val tenTaiKhoan: String,
-    val xacThuc: Boolean,
+    var xacThuc: Boolean,
     val roleTitle: String = "Nhân viên (NV-014)"
 )
 
