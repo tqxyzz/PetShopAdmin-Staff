@@ -197,7 +197,7 @@ fun LoginScreen(onLoginSuccess: (String) -> Unit) {
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // Login Button with Account Lock Validation
+                // Login Button with Account Lock Validation & Dynamic Role Button Text
                 Button(
                     onClick = {
                         val cleanEmail = email.trim()
@@ -230,7 +230,7 @@ fun LoginScreen(onLoginSuccess: (String) -> Unit) {
                     colors = ButtonDefaults.buttonColors(containerColor = PrimaryCTA)
                 ) {
                     Text(
-                        text = "Đăng nhập hệ thống nhân viên",
+                        text = if (selectedRole == "Quản lý") "Đăng nhập hệ thống quản lý" else "Đăng nhập hệ thống nhân viên",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = OnPrimary

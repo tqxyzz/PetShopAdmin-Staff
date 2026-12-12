@@ -37,7 +37,7 @@ data class CategoryItem(
     val id: String,
     val title: String,
     val iconEmoji: String,
-    val status: String = "Đang sử dụng",
+    var status: String = "Đang sử dụng",
     val productCount: Int = 48
 )
 
@@ -51,7 +51,7 @@ data class BrandItem(
     val soLuongSanPham: String,
     val logoText: String,
     val moTaThuongHieu: String,
-    val status: String = "Đang hợp tác"
+    var status: String = "Đang hợp tác"
 )
 
 data class AccountItem(
@@ -80,6 +80,6 @@ data class PromotionItem(
     val title: String,
     val discount: String,
     val dateRange: String,
-    val status: String, // Đang chạy, Tạm dừng
+    var status: String, // Đang chạy, Tạm dừng
     val revenue: String = "28.450.000đ"
 )

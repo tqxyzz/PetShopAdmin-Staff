@@ -2,7 +2,7 @@ package com.example.petshopadminstaff.ui.screens
 
 import android.content.Context
 import android.net.Uri
-import android.util.Base64
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -21,25 +21,23 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.petshopadminstaff.data.PetShopRepository
 import com.example.petshopadminstaff.data.ProductItem
+import com.example.petshopadminstaff.data.remote.CloudinaryRepository
 import com.example.petshopadminstaff.ui.theme.*
 import com.google.firebase.firestore.FirebaseFirestore
-import java.io.OutputStreamWriter
-import java.io.PrintWriter
-import java.net.HttpURLConnection
-import java.net.URL
-import java.net.URLEncoder
+import kotlinx.coroutines.launch
 
 @Composable
 fun ProductManagementScreen(isStaff: Boolean = false, onLogout: () -> Unit) {
     var searchQuery by remember { mutableStateOf("") }
     var currentScreen by remember { mutableStateOf("list") } // "list", "add", "edit"
     var selectedProductToEdit by remember { mutableStateOf<ProductItem?>(null) }
-
+    
     // Filter criteria states
     var selectedCategory by remember { mutableStateOf("Tất cả") }
     var selectedBrand by remember { mutableStateOf("Tất cả") }
@@ -62,91 +60,133 @@ fun ProductManagementScreen(isStaff: Boolean = false, onLogout: () -> Unit) {
         "add" -> AddEditProductScreen(isEditing = false, productToEdit = null, onBack = { currentScreen = "list" })
         "edit" -> AddEditProductScreen(isEditing = true, productToEdit = selectedProductToEdit, onBack = { currentScreen = "list" })
         else -> {
-            Column(
+            LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(GlobalBackground)
                     .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 // Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(text = if (isStaff) "NHÂN VIÊN • AVOCADO" else "QUẢN LÝ • AVOCADO", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MutedText)
-                        Text(text = if (isStaff) "Danh sách sản phẩm" else "Sản phẩm quản trị", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
-                    }
-                    Button(
-                        onClick = onLogout,
-                        colors = ButtonDefaults.buttonColors(containerColor = SecondarySurface),
-                        shape = RoundedCornerShape(10.dp),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(text = "Đăng xuất", fontSize = 12.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold)
+                        Column {
+                            Text(text = if (isStaff) "NHÂN VIÊN • AVOCADO" else "QUẢN LÝ • AVOCADO", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MutedText)
+                            Text(text = if (isStaff) "Danh sách sản phẩm" else "Sản phẩm quản trị", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+                        }
+                        Button(
+                            onClick = onLogout,
+                            colors = ButtonDefaults.buttonColors(containerColor = SecondarySurface),
+                            shape = RoundedCornerShape(10.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                        ) {
+                            Text(text = "Đăng xuất", fontSize = 12.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
 
                 // Search Bar
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text(text = "Tìm kiếm sản phẩm, mã SKU, thương hiệu...", color = PlaceholderText, fontSize = 13.sp) },
-                    shape = RoundedCornerShape(12.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = SecondarySurface,
-                        unfocusedContainerColor = SecondarySurface,
-                        disabledContainerColor = SecondarySurface,
-                        focusedBorderColor = PrimaryCTA,
-                        unfocusedBorderColor = BorderDivider
-                    ),
-                    singleLine = true
-                )
+                item {
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text(text = "Tìm kiếm sản phẩm, mã SKU, thương hiệu...", color = PlaceholderText, fontSize = 13.sp) },
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = SecondarySurface,
+                            unfocusedContainerColor = SecondarySurface,
+                            disabledContainerColor = SecondarySurface,
+                            focusedBorderColor = PrimaryCTA,
+                            unfocusedBorderColor = BorderDivider
+                        ),
+                        singleLine = true
+                    )
+                }
 
                 // Filter Section: Category Filter
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(text = "📂 Danh mục:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SecondaryText)
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(categories) { cat ->
-                            val isSelected = selectedCategory == cat
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(if (isSelected) PrimaryCTA else SecondarySurface)
-                                    .clickable { selectedCategory = cat }
-                                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = cat,
-                                    fontSize = 11.sp,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                    color = if (isSelected) OnPrimary else SecondaryText
-                                )
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(text = "📂 Danh mục:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SecondaryText)
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(categories) { cat ->
+                                val isSelected = selectedCategory == cat
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(if (isSelected) PrimaryCTA else SecondarySurface)
+                                        .clickable { selectedCategory = cat }
+                                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = cat,
+                                        fontSize = 11.sp,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                        color = if (isSelected) OnPrimary else SecondaryText
+                                    )
+                                }
                             }
                         }
                     }
                 }
 
                 // Filter Section: Brand Filter
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(text = "🏷️ Thương hiệu:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SecondaryText)
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(brands) { brand ->
-                            val isSelected = selectedBrand == brand
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(text = "🏷️ Thương hiệu:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SecondaryText)
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(brands) { brand ->
+                                val isSelected = selectedBrand == brand
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(if (isSelected) SecondarySoftText else SecondarySurface)
+                                        .clickable { selectedBrand = brand }
+                                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = brand,
+                                        fontSize = 11.sp,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                        color = if (isSelected) OnPrimary else SecondaryText
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Filter Section: Pet Type Filter
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(text = "🐾 Thú cưng:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SecondaryText)
+                        petTypes.forEach { type ->
+                            val isSelected = selectedPetType == type
+                            val label = when (type) {
+                                "dog" -> "🐶 Chó"
+                                "cat" -> "🐱 Mèo"
+                                else -> "Tất cả"
+                            }
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(if (isSelected) SecondarySoftText else SecondarySurface)
-                                    .clickable { selectedBrand = brand }
+                                    .background(if (isSelected) PrimaryCTA else SecondarySurface)
+                                    .clickable { selectedPetType = type }
                                     .padding(horizontal = 12.dp, vertical = 6.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = brand,
+                                    text = label,
                                     fontSize = 11.sp,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                                     color = if (isSelected) OnPrimary else SecondaryText
@@ -156,143 +196,127 @@ fun ProductManagementScreen(isStaff: Boolean = false, onLogout: () -> Unit) {
                     }
                 }
 
-                // Filter Section: Pet Type Filter
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(text = "🐾 Thú cưng:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SecondaryText)
-                    petTypes.forEach { type ->
-                        val isSelected = selectedPetType == type
-                        val label = when (type) {
-                            "dog" -> "🐶 Chó"
-                            "cat" -> "🐱 Mèo"
-                            else -> "Tất cả"
-                        }
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(if (isSelected) PrimaryCTA else SecondarySurface)
-                                .clickable { selectedPetType = type }
-                                .padding(horizontal = 12.dp, vertical = 6.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = label,
-                                fontSize = 11.sp,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                color = if (isSelected) OnPrimary else SecondaryText
-                            )
-                        }
-                    }
-                }
-
                 // Products Count Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Hiển thị ${filteredProducts.size} sản phẩm",
-                        fontSize = 12.sp,
-                        color = MutedText,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    if (!isStaff) {
-                        Button(
-                            onClick = { currentScreen = "add" },
-                            colors = ButtonDefaults.buttonColors(containerColor = PrimaryCTA),
-                            shape = RoundedCornerShape(10.dp),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp)
-                        ) {
-                            Text(text = "+ Thêm mới", fontSize = 11.sp, color = OnPrimary, fontWeight = FontWeight.Bold)
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Hiển thị ${filteredProducts.size} sản phẩm",
+                            fontSize = 12.sp,
+                            color = MutedText,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        if (!isStaff) {
+                            Button(
+                                onClick = { currentScreen = "add" },
+                                colors = ButtonDefaults.buttonColors(containerColor = PrimaryCTA),
+                                shape = RoundedCornerShape(10.dp),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp)
+                            ) {
+                                Text(text = "+ Thêm mới", fontSize = 11.sp, color = OnPrimary, fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
                 }
 
-                // Products List
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(filteredProducts) { product ->
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(14.dp),
-                            colors = CardDefaults.cardColors(containerColor = CardSurface),
-                            border = BorderStroke(1.dp, BorderDivider)
+                // Products List Items
+                items(filteredProducts) { product ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(containerColor = CardSurface),
+                        border = BorderStroke(1.dp, BorderDivider)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(
+                            Box(
                                 modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(12.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                                    .size(60.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(SecondarySurface),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(60.dp)
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(SecondarySurface),
-                                    contentAlignment = Alignment.Center
+                                if (product.imageUrl.isNotBlank()) {
+                                    AsyncImage(
+                                        model = product.imageUrl,
+                                        contentDescription = null,
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                } else {
+                                    Text(text = "📦", fontSize = 24.sp)
+                                }
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    if (product.imageUrl.isNotBlank()) {
-                                        AsyncImage(
-                                            model = product.imageUrl,
-                                            contentDescription = null,
-                                            modifier = Modifier.fillMaxSize(),
-                                            contentScale = ContentScale.Crop
+                                    Text(
+                                        text = "Mã SKU: ${product.id}",
+                                        fontSize = 11.sp,
+                                        color = PrimaryCTA,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(6.dp))
+                                            .background(SuccessBg)
+                                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                                    ) {
+                                        Text(
+                                            text = product.badge,
+                                            fontSize = 10.sp,
+                                            color = SuccessText,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
                                         )
-                                    } else {
-                                        Text(text = "📦", fontSize = 24.sp)
                                     }
                                 }
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween
-                                    ) {
-                                        Text(text = product.id, fontSize = 11.sp, color = MutedText, fontWeight = FontWeight.Bold)
-                                        Box(
-                                            modifier = Modifier
-                                                .clip(RoundedCornerShape(6.dp))
-                                                .background(SuccessBg)
-                                                .padding(horizontal = 6.dp, vertical = 2.dp)
-                                        ) {
-                                            Text(text = product.badge, fontSize = 10.sp, color = SuccessText, fontWeight = FontWeight.Bold)
-                                        }
-                                    }
-                                    Spacer(modifier = Modifier.height(2.dp))
-                                    Text(text = product.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryText, maxLines = 1)
-                                    Text(text = product.currentPrice, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = DangerText)
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(text = product.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(text = "Thương hiệu: ${product.brand} • Tồn kho: ${product.stock}", fontSize = 11.sp, color = SecondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(text = product.currentPrice, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = DangerText)
 
-                                    if (!isStaff) {
-                                        Spacer(modifier = Modifier.height(6.dp))
-                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            Button(
-                                                onClick = {
-                                                    selectedProductToEdit = product
-                                                    currentScreen = "edit"
-                                                },
-                                                colors = ButtonDefaults.buttonColors(containerColor = SecondarySurface),
-                                                shape = RoundedCornerShape(8.dp),
-                                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp)
-                                            ) {
-                                                Text(text = "Sửa", fontSize = 11.sp, color = SecondarySoftText)
-                                            }
-                                            Button(
-                                                onClick = {
-                                                    PetShopRepository.products.remove(product)
-                                                    FirebaseFirestore.getInstance().collection("products").document(product.id).delete()
-                                                },
-                                                colors = ButtonDefaults.buttonColors(containerColor = DangerBg),
-                                                shape = RoundedCornerShape(8.dp),
-                                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp)
-                                            ) {
-                                                Text(text = "Xóa", fontSize = 11.sp, color = DangerText)
-                                            }
+                                if (!isStaff) {
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Button(
+                                            onClick = {
+                                                selectedProductToEdit = product
+                                                currentScreen = "edit"
+                                            },
+                                            colors = ButtonDefaults.buttonColors(containerColor = SecondarySurface),
+                                            shape = RoundedCornerShape(8.dp),
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp)
+                                        ) {
+                                            Text(text = "Sửa", fontSize = 11.sp, color = SecondarySoftText)
+                                        }
+                                        Button(
+                                            onClick = {
+                                                PetShopRepository.products.remove(product)
+                                                FirebaseFirestore.getInstance().collection("products").document(product.id).delete()
+                                            },
+                                            colors = ButtonDefaults.buttonColors(containerColor = DangerBg),
+                                            shape = RoundedCornerShape(8.dp),
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp)
+                                        ) {
+                                            Text(text = "Xóa", fontSize = 11.sp, color = DangerText)
                                         }
                                     }
                                 }
@@ -308,8 +332,11 @@ fun ProductManagementScreen(isStaff: Boolean = false, onLogout: () -> Unit) {
 @Composable
 fun AddEditProductScreen(isEditing: Boolean, productToEdit: ProductItem?, onBack: () -> Unit) {
     val context = LocalContext.current
-    var selectedTab by remember { mutableStateOf(if (isEditing) "Sửa thông tin" else "Thêm sản phẩm") }
+    val scope = rememberCoroutineScope()
+    val cloudinaryRepository = remember { CloudinaryRepository() }
 
+    var selectedTab by remember { mutableStateOf(if (isEditing) "Sửa thông tin" else "Thêm sản phẩm") }
+    
     // When adding new product, fields are empty by default. When editing, prefill with existing values.
     var title by remember { mutableStateOf(productToEdit?.title ?: "") }
     var sku by remember { mutableStateOf(productToEdit?.id ?: "cp_${System.currentTimeMillis()}") }
@@ -317,7 +344,7 @@ fun AddEditProductScreen(isEditing: Boolean, productToEdit: ProductItem?, onBack
     var oldPrice by remember { mutableStateOf(productToEdit?.oldPrice?.replace("đ", "")?.trim() ?: "") }
     var discountPercent by remember { mutableStateOf(productToEdit?.discountPercent ?: "") }
     var stock by remember { mutableStateOf(productToEdit?.stock?.toString() ?: "50") }
-
+    
     // Selectable options
     val categoryList = listOf("Thức ăn hạt", "Pate & Ướt", "Bánh & Snack", "Phụ kiện chơi", "Cát vệ sinh", "Chuồng đệm")
     val brandList = listOf("ROYAL CANIN", "WHISKAS", "SMARTHEART", "ORGO", "AVOCADO CRAFT")
@@ -330,26 +357,18 @@ fun AddEditProductScreen(isEditing: Boolean, productToEdit: ProductItem?, onBack
     var petType by remember { mutableStateOf(productToEdit?.petType ?: "dog") }
     var badge by remember { mutableStateOf(productToEdit?.badge ?: badgeList[0]) }
     var isFlashSale by remember { mutableStateOf(productToEdit?.isFlashSale ?: false) }
-    var imageUri by remember { mutableStateOf<Uri?>(null) }
+    var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
     var imageUrl by remember { mutableStateOf(productToEdit?.imageUrl ?: "") }
-    var uploadStatus by remember { mutableStateOf("") }
-    var errorMessage by remember { mutableStateOf("") }
     var isUploading by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf("") }
     var isSaving by remember { mutableStateOf(false) }
 
-    // Image Picker Launcher with ImgBB upload
-    val imagePickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
-    ) { uri: Uri? ->
+    // Image Picker using PickVisualMedia
+    val imagePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
         if (uri != null) {
-            imageUri = uri
-            isUploading = true
-            uploadStatus = "Đang tải ảnh lên ImgBB thành link web..."
-            uploadToImgBB(context, uri) { directUrl ->
-                imageUrl = directUrl
-                isUploading = false
-                uploadStatus = "Tạo link web thành công!"
-            }
+            selectedImageUri = uri
         }
     }
 
@@ -430,27 +449,27 @@ fun AddEditProductScreen(isEditing: Boolean, productToEdit: ProductItem?, onBack
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    // Image upload section matching design
+                    // Image preview & Select button section (Auto-upload on save)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(80.dp)
+                                .size(90.dp)
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(SecondarySurface),
                             contentAlignment = Alignment.Center
                         ) {
-                            if (imageUrl.isNotBlank()) {
+                            if (selectedImageUri != null || imageUrl.isNotBlank()) {
                                 AsyncImage(
-                                    model = imageUri ?: imageUrl,
-                                    contentDescription = null,
+                                    model = selectedImageUri ?: imageUrl,
+                                    contentDescription = "Ảnh sản phẩm",
                                     modifier = Modifier.fillMaxSize(),
                                     contentScale = ContentScale.Crop
                                 )
                             } else {
-                                Text(text = "📷", fontSize = 24.sp)
+                                Text(text = "📷", fontSize = 28.sp)
                             }
                         }
                         Spacer(modifier = Modifier.width(16.dp))
@@ -458,21 +477,18 @@ fun AddEditProductScreen(isEditing: Boolean, productToEdit: ProductItem?, onBack
                             Text(text = "Hình ảnh sản phẩm", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
                             Spacer(modifier = Modifier.height(6.dp))
                             Button(
-                                onClick = { imagePickerLauncher.launch("image/*") },
+                                onClick = {
+                                    imagePicker.launch(
+                                        androidx.activity.result.PickVisualMediaRequest(
+                                            ActivityResultContracts.PickVisualMedia.ImageOnly
+                                        )
+                                    )
+                                },
                                 colors = ButtonDefaults.buttonColors(containerColor = SecondarySurface),
                                 shape = RoundedCornerShape(8.dp),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                             ) {
-                                Text(
-                                    text = if (isUploading) "Đang tạo link web..." else "📤 Tải lên ImgBB",
-                                    fontSize = 12.sp,
-                                    color = SecondarySoftText,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                            if (uploadStatus.isNotBlank()) {
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(text = uploadStatus, fontSize = 10.sp, color = SuccessText)
+                                Text(text = "Chọn ảnh từ điện thoại", fontSize = 12.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -711,68 +727,90 @@ fun AddEditProductScreen(isEditing: Boolean, productToEdit: ProductItem?, onBack
                             if (title.isNotBlank() && sku.isNotBlank()) {
                                 isSaving = true
                                 errorMessage = ""
-                                val formattedPrice = if (price.contains("đ")) price else if (price.isNotBlank()) "$price đ" else "350.000đ"
-                                val formattedOldPrice = if (oldPrice.contains("đ")) oldPrice else if (oldPrice.isNotBlank()) "$oldPrice đ" else "420.000đ"
-                                val finalDiscount = if (discountPercent.isNotBlank()) discountPercent else "-15%"
-                                val finalImageUrl = if (imageUrl.isNotBlank()) imageUrl else "https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=500"
 
-                                val newProduct = ProductItem(
-                                    id = sku,
-                                    brand = brand.uppercase(),
-                                    title = title,
-                                    badge = badge,
-                                    badgeColor = "green",
-                                    rating = 4.9,
-                                    soldCount = "100+",
-                                    currentPrice = formattedPrice,
-                                    oldPrice = formattedOldPrice,
-                                    discountPercent = finalDiscount,
-                                    petType = petType,
-                                    imageUrl = finalImageUrl,
-                                    category = category,
-                                    categoryId = categoryId,
-                                    isFlashSale = isFlashSale,
-                                    stock = stock.toIntOrNull() ?: 50
-                                )
+                                scope.launch {
+                                    try {
+                                        // 1. If a new image was picked, upload to Cloudinary automatically first
+                                        var finalImageUrl = imageUrl
+                                        if (selectedImageUri != null) {
+                                            isUploading = true
+                                            finalImageUrl = cloudinaryRepository.uploadImage(context, selectedImageUri!!)
+                                            isUploading = false
+                                        }
+                                        if (finalImageUrl.isBlank()) {
+                                            finalImageUrl = "https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=500"
+                                        }
 
-                                // Update local repository immediately
-                                val existingIndex = PetShopRepository.products.indexOfFirst { it.id == sku }
-                                if (existingIndex >= 0) {
-                                    PetShopRepository.products[existingIndex] = newProduct
-                                } else {
-                                    PetShopRepository.products.add(newProduct)
+                                        val formattedPrice = if (price.contains("đ")) price else if (price.isNotBlank()) "$price đ" else "350.000đ"
+                                        val formattedOldPrice = if (oldPrice.contains("đ")) oldPrice else if (oldPrice.isNotBlank()) "$oldPrice đ" else "420.000đ"
+                                        val finalDiscount = if (discountPercent.isNotBlank()) discountPercent else "-15%"
+
+                                        val newProduct = ProductItem(
+                                            id = sku,
+                                            brand = brand.uppercase(),
+                                            title = title,
+                                            badge = badge,
+                                            badgeColor = "green",
+                                            rating = 4.9,
+                                            soldCount = "100+",
+                                            currentPrice = formattedPrice,
+                                            oldPrice = formattedOldPrice,
+                                            discountPercent = finalDiscount,
+                                            petType = petType,
+                                            imageUrl = finalImageUrl,
+                                            category = category,
+                                            categoryId = categoryId,
+                                            isFlashSale = isFlashSale,
+                                            stock = stock.toIntOrNull() ?: 50
+                                        )
+
+                                        // Update local repository immediately
+                                        val existingIndex = PetShopRepository.products.indexOfFirst { it.id == sku }
+                                        if (existingIndex >= 0) {
+                                            PetShopRepository.products[existingIndex] = newProduct
+                                        } else {
+                                            PetShopRepository.products.add(newProduct)
+                                        }
+
+                                        // Push to Firebase Firestore
+                                        val db = FirebaseFirestore.getInstance()
+                                        val productMap = mapOf(
+                                            "id" to sku,
+                                            "brand" to brand.uppercase(),
+                                            "title" to title,
+                                            "badge" to badge,
+                                            "badgeColor" to "green",
+                                            "rating" to 4.9,
+                                            "soldCount" to "100+",
+                                            "currentPrice" to formattedPrice,
+                                            "oldPrice" to formattedOldPrice,
+                                            "discountPercent" to finalDiscount,
+                                            "petType" to petType,
+                                            "imageUrl" to finalImageUrl,
+                                            "category" to category,
+                                            "categoryId" to categoryId,
+                                            "isFlashSale" to isFlashSale,
+                                            "stock" to (stock.toIntOrNull() ?: 50)
+                                        )
+
+                                        db.collection("products").document(sku).set(productMap)
+                                            .addOnSuccessListener {
+                                                isSaving = false
+                                                Toast.makeText(context, "Lưu sản phẩm thành công!", Toast.LENGTH_SHORT).show()
+                                                onBack()
+                                            }
+                                            .addOnFailureListener { e ->
+                                                isSaving = false
+                                                errorMessage = "Lỗi Firestore: ${e.message}"
+                                            }
+
+                                    } catch (e: Exception) {
+                                        isUploading = false
+                                        isSaving = false
+                                        errorMessage = "Lỗi upload ảnh Cloudinary: ${e.message}"
+                                    }
                                 }
 
-                                // Push to Firebase Firestore
-                                val db = FirebaseFirestore.getInstance()
-                                val productMap = mapOf(
-                                    "id" to sku,
-                                    "brand" to brand.uppercase(),
-                                    "title" to title,
-                                    "badge" to badge,
-                                    "badgeColor" to "green",
-                                    "rating" to 4.9,
-                                    "soldCount" to "100+",
-                                    "currentPrice" to formattedPrice,
-                                    "oldPrice" to formattedOldPrice,
-                                    "discountPercent" to finalDiscount,
-                                    "petType" to petType,
-                                    "imageUrl" to finalImageUrl,
-                                    "category" to category,
-                                    "categoryId" to categoryId,
-                                    "isFlashSale" to isFlashSale,
-                                    "stock" to (stock.toIntOrNull() ?: 50)
-                                )
-
-                                db.collection("products").document(sku).set(productMap)
-                                    .addOnSuccessListener {
-                                        isSaving = false
-                                        onBack()
-                                    }
-                                    .addOnFailureListener {
-                                        isSaving = false
-                                        onBack()
-                                    }
                             } else {
                                 errorMessage = "Vui lòng nhập Tên sản phẩm và Mã SKU."
                             }
@@ -785,7 +823,7 @@ fun AddEditProductScreen(isEditing: Boolean, productToEdit: ProductItem?, onBack
                         enabled = !isSaving && !isUploading
                     ) {
                         Text(
-                            text = if (isUploading) "Đang tạo link web..." else if (isSaving) "Đang lưu..." else if (isEditing) "Cập nhật thông tin sản phẩm" else "Lưu sản phẩm mới",
+                            text = if (isUploading) "Đang upload ảnh lên Cloudinary..." else if (isSaving) "Đang lưu sản phẩm..." else if (isEditing) "Cập nhật thông tin sản phẩm" else "Lưu sản phẩm mới",
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = OnPrimary
@@ -795,47 +833,4 @@ fun AddEditProductScreen(isEditing: Boolean, productToEdit: ProductItem?, onBack
             }
         }
     }
-}
-
-// Helper function to upload image to ImgBB and return direct public web link
-fun uploadToImgBB(context: Context, uri: Uri, onResult: (String) -> Unit) {
-    Thread {
-        try {
-            val inputStream = context.contentResolver.openInputStream(uri)
-            val bytes = inputStream?.readBytes()
-            inputStream?.close()
-            if (bytes != null) {
-                val base64Image = Base64.encodeToString(bytes, Base64.NO_WRAP)
-                val apiKey = "6d207e02198a847aa98d0a2a901485a5" // ImgBB free API key
-                val url = URL("https://api.imgbb.com/1/upload?key=$apiKey")
-                val connection = url.openConnection() as HttpURLConnection
-                connection.requestMethod = "POST"
-                connection.doOutput = true
-
-                val postData = "image=" + URLEncoder.encode(base64Image, "UTF-8")
-                val wr = OutputStreamWriter(connection.outputStream)
-                wr.write(postData)
-                wr.flush()
-                wr.close()
-
-                val responseCode = connection.responseCode
-                if (responseCode == HttpURLConnection.HTTP_OK) {
-                    val response = connection.inputStream.bufferedReader().use { it.readText() }
-                    val urlMatch = Regex("\"url\":\"([^\"]+)\"").find(response)
-                    val directUrl = urlMatch?.groupValues?.get(1)?.replace("\\/", "/")
-                    if (directUrl != null) {
-                        android.os.Handler(android.os.Looper.getMainLooper()).post {
-                            onResult(directUrl)
-                        }
-                        return@Thread
-                    }
-                }
-            }
-        } catch (_: Exception) {}
-
-        // Fallback to a reliable public web link
-        android.os.Handler(android.os.Looper.getMainLooper()).post {
-            onResult("https://i.ibb.co/6P2n0Wy/royal-canin.jpg")
-        }
-    }.start()
 }

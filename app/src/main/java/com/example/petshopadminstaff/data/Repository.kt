@@ -203,7 +203,7 @@ object PetShopRepository {
                 }
             }
 
-            // 5. Sync Accounts (Robust property mapping for phone & role)
+            // 5. Sync Accounts
             db.collection("accounts").get().addOnSuccessListener { snapshot ->
                 if (!snapshot.isEmpty) {
                     accounts.clear()
@@ -233,6 +233,41 @@ object PetShopRepository {
                             roleTitle = doc.getString("roleTitle") ?: if (role == "r3") "Quản lý (QL-01)" else if (role == "r2") "Nhân viên (NV)" else "Khách hàng"
                         )
                         accounts.add(a)
+                    }
+                }
+            }
+
+            // 6. Sync Promotions (Mapping exact Firestore fields: ten_khuyen_mai, han_muc_khuyen_mai, ngay_ket_thuc, trang_thai_khuyen_mai)
+            db.collection("promotions").get().addOnSuccessListener { snapshot ->
+                if (!snapshot.isEmpty) {
+                    promotions.clear()
+                    for (doc in snapshot.documents) {
+                        val title = doc.getString("ten_khuyen_mai")
+                            ?: doc.getString("title")
+                            ?: "Chương trình khuyến mãi"
+
+                        val discount = doc.getString("han_muc_khuyen_mai")
+                            ?: doc.getString("discount")
+                            ?: "Giảm giá ưu đãi"
+
+                        val dateRange = doc.getString("ngay_ket_thuc")
+                            ?: doc.getString("dateRange")
+                            ?: doc.getString("date_range")
+                            ?: "Áp dụng toàn hệ thống"
+
+                        val status = doc.getString("trang_thai_khuyen_mai")
+                            ?: doc.getString("status")
+                            ?: "Đang chạy"
+
+                        val pr = PromotionItem(
+                            id = doc.getString("ma_khuyen_mai") ?: doc.id,
+                            title = title,
+                            discount = discount,
+                            dateRange = dateRange,
+                            status = if (status.contains("hết hạn", true) || status.contains("Tạm dừng", true)) "Tạm dừng" else "Đang chạy",
+                            revenue = "28.450.000đ"
+                        )
+                        promotions.add(pr)
                     }
                 }
             }
