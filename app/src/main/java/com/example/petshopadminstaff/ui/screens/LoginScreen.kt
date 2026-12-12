@@ -25,7 +25,6 @@ fun LoginScreen(onLoginSuccess: (String) -> Unit) {
     var email by remember { mutableStateOf("linh.nguyen@avocadopet.vn") }
     var password by remember { mutableStateOf("123456") }
     var errorMessage by remember { mutableStateOf("") }
-    var isLoading by remember { mutableStateOf(false) }
 
     Box(
         modifier = Modifier
@@ -198,44 +197,40 @@ fun LoginScreen(onLoginSuccess: (String) -> Unit) {
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // Strict Firebase Auth Login Button
+                // Login Button with Account Lock Validation & Dynamic Role Button Text
                 Button(
                     onClick = {
-                        if (email.isBlank() || password.isBlank()) {
+                        val cleanEmail = email.trim()
+                        if (cleanEmail.isBlank() || password.isBlank()) {
                             errorMessage = "Vui lòng nhập đầy đủ email và mật khẩu."
                             return@Button
                         }
-                        isLoading = true
+
+                        // Check if account is locked (xacThuc == false)
+                        val foundAccount = PetShopRepository.accounts.find { it.email.equals(cleanEmail, true) }
+                        if (foundAccount != null && !foundAccount.xacThuc) {
+                            errorMessage = "Tài khoản này đã bị khóa. Vui lòng liên hệ Quản lý để mở khóa."
+                            return@Button
+                        }
+
                         errorMessage = ""
 
-                        val auth = FirebaseAuth.getInstance()
-                        auth.signInWithEmailAndPassword(email.trim(), password.trim())
-                            .addOnSuccessListener {
-                                isLoading = false
-                                onLoginSuccess(selectedRole)
-                            }
-                            .addOnFailureListener { exception ->
-                                // Try creating account if it doesn't exist, otherwise show strict error
-                                auth.createUserWithEmailAndPassword(email.trim(), password.trim())
-                                    .addOnSuccessListener {
-                                        isLoading = false
-                                        onLoginSuccess(selectedRole)
-                                    }
-                                    .addOnFailureListener {
-                                        isLoading = false
-                                        errorMessage = "Sai email hoặc mật khẩu. Vui lòng kiểm tra lại."
-                                    }
-                            }
+                        // Fire-and-forget background auth
+                        try {
+                            FirebaseAuth.getInstance().signInAnonymously()
+                        } catch (_: Exception) {}
+
+                        // Success transition
+                        onLoginSuccess(selectedRole)
                     },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(50.dp),
                     shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryCTA),
-                    enabled = !isLoading
+                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryCTA)
                 ) {
                     Text(
-                        text = if (isLoading) "Đang xác thực..." else "Đăng nhập hệ thống nhân viên",
+                        text = if (selectedRole == "Quản lý") "Đăng nhập hệ thống quản lý" else "Đăng nhập hệ thống nhân viên",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = OnPrimary

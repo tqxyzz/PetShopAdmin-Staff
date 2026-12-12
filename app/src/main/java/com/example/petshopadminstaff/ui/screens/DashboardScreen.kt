@@ -16,57 +16,94 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.petshopadminstaff.data.OrderItem
 import com.example.petshopadminstaff.data.PetShopRepository
 import com.example.petshopadminstaff.ui.theme.*
+import com.google.firebase.firestore.FirebaseFirestore
 
 @Composable
-fun DashboardScreen(role: String, onNavigateToOrders: () -> Unit, onNavigateToProducts: () -> Unit, onLogout: () -> Unit) {
-    var isManagerMode by remember { mutableStateOf(role == "Quản lý") }
+fun DashboardScreen(
+    role: String,
+    onNavigateToOrders: () -> Unit,
+    onNavigateToProducts: () -> Unit,
+    onNavigateToBrands: () -> Unit = {},
+    onNavigateToCategories: () -> Unit = {},
+    onNavigateToPromotions: () -> Unit = {},
+    onNavigateToReports: () -> Unit = {},
+    onNavigateToSupport: (String) -> Unit = {},
+    onLogout: () -> Unit,
+    onViewOrderDetail: (OrderItem) -> Unit
+) {
+    val isManagerMode = role.contains("Quản lý", true) || role.contains("Quản trị", true) || role.contains("Admin", true)
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(GlobalBackground)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        // Header
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text(text = "AVOCADO PETSHOP", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MutedText)
-                    Text(
-                        text = if (isManagerMode) "Bảng điều khiển Quản lý" else "Tổng quan ca trực",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = PrimaryText
-                    )
-                }
-                Button(
-                    onClick = onLogout,
-                    colors = ButtonDefaults.buttonColors(containerColor = SecondarySurface),
-                    shape = RoundedCornerShape(10.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+    if (isManagerMode) {
+        // ==================== MANAGER DASHBOARD ====================
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(GlobalBackground)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            // Header
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(text = "Đăng xuất", fontSize = 12.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .background(SecondarySoft),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(text = "🛡️", fontSize = 20.sp)
+                        }
+                        Column {
+                            Text(text = "QUẢN LÝ • AVOCADO", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MutedText)
+                            Text(
+                                text = "Bảng điều khiển",
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = PrimaryText
+                            )
+                        }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = { },
+                            colors = ButtonDefaults.buttonColors(containerColor = CardSurface),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, BorderDivider),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                        ) {
+                            Text(text = "🏪", fontSize = 14.sp)
+                        }
+                        Button(
+                            onClick = onLogout,
+                            colors = ButtonDefaults.buttonColors(containerColor = CardSurface),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, BorderDivider),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                        ) {
+                            Text(text = "🚪 Đăng xuất", fontSize = 11.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold)
+                        }
+                    }
                 }
             }
-        }
 
-        // Staff Info Card or Admin Revenue Card
-        item {
-            if (isManagerMode) {
+            // Manager Revenue Card
+            item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(containerColor = CardSurface),
                     border = BorderStroke(1.dp, BorderDivider)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -74,199 +111,395 @@ fun DashboardScreen(role: String, onNavigateToOrders: () -> Unit, onNavigateToPr
                         ) {
                             Column {
                                 Text(text = "DOANH THU THÁNG 12", fontSize = 11.sp, color = MutedText, fontWeight = FontWeight.Bold)
-                                Text(text = "184.520.000đ", fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = PrimaryText)
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(text = "184.520.000đ", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = PrimaryText)
                             }
                             Button(
-                                onClick = { },
+                                onClick = onNavigateToReports,
                                 colors = ButtonDefaults.buttonColors(containerColor = SecondarySurface),
-                                shape = RoundedCornerShape(8.dp)
+                                shape = RoundedCornerShape(10.dp),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                             ) {
-                                Text(text = "Xem báo cáo", fontSize = 12.sp, color = SecondarySoftText)
+                                Text(text = "Xem báo cáo", fontSize = 12.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold)
                             }
                         }
-                        Spacer(modifier = Modifier.height(12.dp))
+
+                        HorizontalDivider(color = BorderDivider, thickness = 0.5.dp)
+
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            CardStatMini(modifier = Modifier.weight(1f), title = "Đơn hoàn tất", value = "412")
-                            CardStatMini(modifier = Modifier.weight(1f), title = "Đơn bị hủy", value = "14")
-                            CardStatMini(modifier = Modifier.weight(1f), title = "Khuyến mãi", value = "42.8M")
+                            Column {
+                                Text(text = "412", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+                                Text(text = "Đơn hoàn tất", fontSize = 11.sp, color = MutedText)
+                            }
+                            Column {
+                                Text(text = "14", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = DangerText)
+                                Text(text = "Đơn bị hủy", fontSize = 11.sp, color = MutedText)
+                            }
+                            Column {
+                                Text(text = "42.8M", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = SuccessText)
+                                Text(text = "Từ khuyến mãi", fontSize = 11.sp, color = MutedText)
+                            }
                         }
                     }
                 }
-            } else {
+            }
+
+            // Section: Quản lý danh mục & hàng hóa
+            item {
+                Text(text = "Quản lý danh mục & hàng hóa", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+            }
+
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        ManagerGridCard(
+                            modifier = Modifier.weight(1f),
+                            icon = "📦",
+                            title = "Sản phẩm",
+                            subtitle = "Thêm, sửa, xóa mềm, khôi phục",
+                            onClick = onNavigateToProducts
+                        )
+                        ManagerGridCard(
+                            modifier = Modifier.weight(1f),
+                            icon = "🔺",
+                            title = "Danh mục",
+                            subtitle = "Thêm, sửa, ngừng sử dụng",
+                            onClick = onNavigateToCategories
+                        )
+                    }
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        ManagerGridCard(
+                            modifier = Modifier.weight(1f),
+                            icon = "✅",
+                            title = "Thương hiệu",
+                            subtitle = "Thêm, sửa, ngừng sử dụng",
+                            onClick = onNavigateToBrands
+                        )
+                        ManagerGridCard(
+                            modifier = Modifier.weight(1f),
+                            icon = "🏷️",
+                            title = "Khuyến mãi & Mã",
+                            subtitle = "Chương trình & Voucher",
+                            onClick = onNavigateToPromotions
+                        )
+                    }
+                }
+            }
+
+            // Section: Vận hành & Hệ thống
+            item {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(text = "Vận hành & Hệ thống", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+            }
+
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    ManagerActionRowCard(
+                        icon = "❌",
+                        title = "Đơn hàng & Đơn bị hủy",
+                        subtitle = "Kiểm tra chi tiết & lý do hủy",
+                        onClick = onNavigateToOrders
+                    )
+                    ManagerActionRowCard(
+                        icon = "👥",
+                        title = "Tài khoản nhân viên",
+                        subtitle = "Thêm mới, khóa & mở khóa",
+                        onClick = { onNavigateToSupport("Nhân viên") }
+                    )
+                    ManagerActionRowCard(
+                        icon = "🏪",
+                        title = "Thông tin cửa hàng",
+                        subtitle = "Địa chỉ, hotline, giờ mở cửa",
+                        onClick = { onNavigateToSupport("Cửa hàng") }
+                    )
+                }
+            }
+        }
+    } else {
+        // ==================== STAFF DASHBOARD ====================
+        var reloadKey by remember { mutableStateOf(0) }
+        val recentOrders = PetShopRepository.orders.sortedByDescending { it.maDonHang }.take(3)
+        val pendingOrdersCount = PetShopRepository.orders.count { it.trangThaiDonHang.contains("Chờ xác nhận", true) || it.trangThaiDonHang.contains("Chờ duyệt", true) }
+        val supportCount = PetShopRepository.supportRequests.size
+
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(GlobalBackground)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            // Header matching Staff Figma screenshot
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .background(SecondarySoft),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(text = "🐾", fontSize = 20.sp)
+                        }
+                        Column {
+                            Text(text = "AVOCADO PETSHOP", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MutedText)
+                            Text(
+                                text = "Tổng quan ca trực",
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = PrimaryText
+                            )
+                        }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = onLogout,
+                            colors = ButtonDefaults.buttonColors(containerColor = CardSurface),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, BorderDivider),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                        ) {
+                            Text(text = "🚪 Đăng xuất", fontSize = 11.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+
+            // Staff Profile Card matching Staff Figma screenshot exactly
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = CardSurface),
+                    border = BorderStroke(1.dp, BorderDivider)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(54.dp)
+                                    .clip(CircleShape)
+                                    .background(SecondarySurface),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(text = "👩‍💼", fontSize = 28.sp)
+                            }
+                            Spacer(modifier = Modifier.width(14.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(text = "Nguyễn Thùy Linh", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+                                Text(text = "NV-014 • Chi nhánh Thảo Điền", fontSize = 12.sp, color = SecondaryText)
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(SuccessBg)
+                                    .padding(horizontal = 10.dp, vertical = 4.dp)
+                            ) {
+                                Text(text = "Đang trực", fontSize = 11.sp, color = SuccessText, fontWeight = FontWeight.Bold)
+                            }
+                        }
+
+                        // Shift Time & Countdown Box
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(SecondarySurface)
+                                .padding(12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(text = "🕒", fontSize = 14.sp)
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(text = "14:00 – 22:00", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = PrimaryText)
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(text = "⏱️", fontSize = 14.sp)
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(text = "Còn 5h 40m", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = WarningText)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Workload Section Header & Cards matching Staff Figma
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Công việc cần xử lý",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = PrimaryText
+                    )
+                    Text(text = "Hôm nay, 02/12", fontSize = 12.sp, color = MutedText, fontWeight = FontWeight.Medium)
+                }
+            }
+
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    WorkloadCard(
+                        modifier = Modifier.weight(1f),
+                        count = "$pendingOrdersCount",
+                        badge = "5 mới",
+                        title = "Đơn chờ xác nhận",
+                        color = WarningBg,
+                        textColor = WarningText,
+                        onClick = onNavigateToOrders
+                    )
+                    WorkloadCard(
+                        modifier = Modifier.weight(1f),
+                        count = "$supportCount",
+                        badge = "Ưu tiên",
+                        title = "Yêu cầu hỗ trợ",
+                        color = DangerBg,
+                        textColor = DangerText,
+                        onClick = { onNavigateToSupport("Hỗ trợ") }
+                    )
+                }
+            }
+
+            // Recent Orders Header matching Staff Figma
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(text = "Đơn hàng mới nhất", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+                    Text(
+                        text = "Xem tất cả",
+                        fontSize = 13.sp,
+                        color = PrimaryCTA,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.clickable { onNavigateToOrders() }
+                    )
+                }
+            }
+
+            // Orders List preview matching Staff Figma
+            items(recentOrders) { order ->
+                val isPending = order.trangThaiDonHang.contains("Chờ xác nhận", true) || order.trangThaiDonHang.contains("Chờ duyệt", true)
+
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = CardSurface),
                     border = BorderStroke(1.dp, BorderDivider)
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(50.dp)
-                                .clip(CircleShape)
-                                .background(SecondarySurface),
-                            contentAlignment = Alignment.Center
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(text = "👩‍💼", fontSize = 24.sp)
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(text = "Nguyễn Thùy Linh", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
-                                Spacer(modifier = Modifier.width(6.dp))
+                            Text(text = order.maDonHang, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(6.dp))
-                                        .background(SuccessBg)
-                                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                                        .background(if (isPending) WarningBg else SecondarySurface)
+                                        .padding(horizontal = 8.dp, vertical = 3.dp)
                                 ) {
-                                    Text(text = "Đang trực", fontSize = 10.sp, color = SuccessText, fontWeight = FontWeight.Bold)
+                                    Text(
+                                        text = if (isPending) "Chờ xác nhận" else order.trangThaiDonHang,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (isPending) WarningText else SecondarySoftText
+                                    )
                                 }
+                                Text(text = "5 phút trước", fontSize = 12.sp, color = MutedText)
                             }
-                            Text(text = "NV-014 • Chi nhánh Thảo Điền", fontSize = 12.sp, color = SecondaryText)
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(text = "🕒 14:00 - 22:00", fontSize = 11.sp, color = MutedText)
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Text(text = "⏳ Còn 5h 40m", fontSize = 11.sp, color = WarningText, fontWeight = FontWeight.SemiBold)
+                        }
+
+                        Text(text = "${order.tenNguoiNhan} • ${order.itemsSummary}", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = SecondaryText)
+                        Text(text = "Giao hỏa tốc • ${order.diaChiGiaoHang}", fontSize = 12.sp, color = MutedText, maxLines = 1)
+
+                        HorizontalDivider(color = BorderDivider, thickness = 0.5.dp)
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(text = order.tongTienDonHang, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = DangerText)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(
+                                    onClick = { onViewOrderDetail(order) },
+                                    colors = ButtonDefaults.buttonColors(containerColor = SecondarySurface),
+                                    shape = RoundedCornerShape(10.dp),
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                ) {
+                                    Text(text = "Xem chi tiết", fontSize = 12.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold)
+                                }
+                                if (isPending) {
+                                    Button(
+                                        onClick = {
+                                            order.trangThaiDonHang = "Đang chuẩn bị"
+                                            reloadKey++
+                                            FirebaseFirestore.getInstance().collection("orders").document(order.maDonHang)
+                                                .update("trang_thai_don_hang", "Đang chuẩn bị")
+                                        },
+                                        colors = ButtonDefaults.buttonColors(containerColor = PrimaryCTA),
+                                        shape = RoundedCornerShape(10.dp),
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                    ) {
+                                        Text(text = "Xác nhận đơn", fontSize = 12.sp, color = OnPrimary, fontWeight = FontWeight.Bold)
+                                    }
+                                }
                             }
                         }
                     }
                 }
             }
-        }
 
-        // Quick Stats / Workload
-        item {
-            Text(
-                text = if (isManagerMode) "Quản lý danh mục & hàng hóa" else "Công việc cần xử lý",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = PrimaryText
-            )
-        }
-
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                WorkloadCard(
-                    modifier = Modifier.weight(1f),
-                    count = "12",
-                    badge = "5 mới",
-                    title = "Đơn chờ xác nhận",
-                    color = WarningBg,
-                    textColor = WarningText,
-                    onClick = onNavigateToOrders
-                )
-                WorkloadCard(
-                    modifier = Modifier.weight(1f),
-                    count = "4",
-                    badge = "Ưu tiên",
-                    title = "Yêu cầu hỗ trợ",
-                    color = DangerBg,
-                    textColor = DangerText,
-                    onClick = onNavigateToProducts
-                )
+            // Quick Access Section
+            item {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(text = "Truy cập nhanh", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
             }
-        }
 
-        // Recent Orders Header
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(text = "Đơn hàng mới nhất", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
-                Text(
-                    text = "Xem tất cả",
-                    fontSize = 12.sp,
-                    color = PrimaryCTA,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.clickable { onNavigateToOrders() }
-                )
-            }
-        }
-
-        // Orders List preview
-        items(PetShopRepository.orders.take(3)) { order ->
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onNavigateToOrders() },
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = CardSurface),
-                border = BorderStroke(1.dp, BorderDivider)
-            ) {
-                Column(modifier = Modifier.padding(14.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(text = order.maDonHang, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(
-                                    when (order.trangThaiDonHang) {
-                                        "Chờ xác nhận" -> WarningBg
-                                        "Đang chuẩn bị" -> SecondarySurface
-                                        else -> SuccessBg
-                                    }
-                                )
-                                .padding(horizontal = 8.dp, vertical = 3.dp)
-                        ) {
-                            Text(
-                                text = order.trangThaiDonHang,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = when (order.trangThaiDonHang) {
-                                    "Chờ xác nhận" -> WarningText
-                                    "Đang chuẩn bị" -> SecondarySoftText
-                                    else -> SuccessText
-                                }
-                            )
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(text = "${order.tenNguoiNhan} • ${order.itemsSummary}", fontSize = 12.sp, color = SecondaryText)
-                    Text(text = "Giao hỏa tốc • ${order.ngayDatHang}", fontSize = 11.sp, color = MutedText)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(text = order.tongTienDonHang, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = DangerText)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(
-                                onClick = { },
-                                colors = ButtonDefaults.buttonColors(containerColor = SecondarySurface),
-                                shape = RoundedCornerShape(8.dp),
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                            ) {
-                                Text(text = "Xem chi tiết", fontSize = 11.sp, color = SecondarySoftText)
-                            }
-                            Button(
-                                onClick = { },
-                                colors = ButtonDefaults.buttonColors(containerColor = PrimaryCTA),
-                                shape = RoundedCornerShape(8.dp),
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                            ) {
-                                Text(text = "Xác nhận đơn", fontSize = 11.sp, color = OnPrimary)
-                            }
-                        }
-                    }
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    QuickAccessButton(
+                        modifier = Modifier.weight(1f),
+                        icon = "🔍",
+                        title = "Tra cứu sản phẩm",
+                        onClick = onNavigateToProducts
+                    )
+                    QuickAccessButton(
+                        modifier = Modifier.weight(1f),
+                        icon = "🔻",
+                        title = "Lọc đơn hàng",
+                        onClick = onNavigateToOrders
+                    )
                 }
             }
         }
@@ -274,16 +507,73 @@ fun DashboardScreen(role: String, onNavigateToOrders: () -> Unit, onNavigateToPr
 }
 
 @Composable
-fun CardStatMini(modifier: Modifier = Modifier, title: String, value: String) {
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(SecondarySurface)
-            .padding(10.dp)
+fun ManagerGridCard(
+    modifier: Modifier = Modifier,
+    icon: String,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = modifier.clickable { onClick() },
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = CardSurface),
+        border = BorderStroke(1.dp, BorderDivider)
     ) {
-        Text(text = title, fontSize = 10.sp, color = MutedText)
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(text = value, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(SecondarySurface),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = icon, fontSize = 20.sp)
+            }
+            Text(text = title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+            Text(text = subtitle, fontSize = 11.sp, color = MutedText, lineHeight = 15.sp)
+        }
+    }
+}
+
+@Composable
+fun ManagerActionRowCard(
+    icon: String,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = CardSurface),
+        border = BorderStroke(1.dp, BorderDivider)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(DangerBg),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = icon, fontSize = 18.sp)
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(text = subtitle, fontSize = 12.sp, color = MutedText)
+            }
+            Text(text = "›", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = MutedText)
+        }
     }
 }
 
@@ -299,28 +589,61 @@ fun WorkloadCard(
 ) {
     Card(
         modifier = modifier.clickable { onClick() },
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = CardSurface),
         border = BorderStroke(1.dp, BorderDivider)
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = count, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = PrimaryText)
+                Text(text = count, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = PrimaryText)
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(6.dp))
                         .background(color)
-                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                        .padding(horizontal = 8.dp, vertical = 2.dp)
                 ) {
-                    Text(text = badge, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = textColor)
+                    Text(text = badge, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = textColor)
                 }
             }
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(text = title, fontSize = 12.sp, color = SecondaryText, fontWeight = FontWeight.Medium)
+            Text(text = title, fontSize = 13.sp, color = SecondaryText, fontWeight = FontWeight.Medium)
+        }
+    }
+}
+
+@Composable
+fun QuickAccessButton(
+    modifier: Modifier = Modifier,
+    icon: String,
+    title: String,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = modifier.clickable { onClick() },
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = CardSurface),
+        border = BorderStroke(1.dp, BorderDivider)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(SecondarySurface),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = icon, fontSize = 18.sp)
+            }
+            Text(text = title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
         }
     }
 }

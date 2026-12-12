@@ -94,8 +94,8 @@ object PetShopRepository {
 
     val accounts = mutableListOf(
         AccountItem("acc_001", "r3", "admin@petshop.com", "0987654321", "123456", "Quản Trị Viên", true, "Quản lý (QL-01)"),
-        AccountItem("acc_014", "r1", "linh.nguyen@avocadopet.vn", "0901234567", "123456", "Nguyễn Thùy Linh", true, "Nhân viên (NV-014)"),
-        AccountItem("acc_015", "r1", "pham.quoc@avocadopet.vn", "0933445566", "123456", "Phạm Quốc Bảo", false, "Đã khóa tài khoản")
+        AccountItem("acc_014", "r2", "linh.nguyen@avocadopet.vn", "0901234567", "123456", "Nguyễn Thùy Linh", true, "Nhân viên (NV-014)"),
+        AccountItem("acc_015", "r2", "pham.quoc@avocadopet.vn", "0933445566", "123456", "Phạm Quốc Bảo", false, "Đã khóa tài khoản")
     )
 
     val supportRequests = mutableListOf(
@@ -141,7 +141,7 @@ object PetShopRepository {
                 }
             }
 
-            // 2. Sync Orders (Supporting both snake_case and camelCase keys)
+            // 2. Sync Orders
             db.collection("orders").get().addOnSuccessListener { snapshot ->
                 if (!snapshot.isEmpty) {
                     orders.clear()
@@ -203,6 +203,75 @@ object PetShopRepository {
                 }
             }
 
+            // 5. Sync Accounts
+            db.collection("accounts").get().addOnSuccessListener { snapshot ->
+                if (!snapshot.isEmpty) {
+                    accounts.clear()
+                    for (doc in snapshot.documents) {
+                        val email = doc.getString("email") ?: doc.id
+                        var role = doc.getString("maVaiTro") ?: "r1"
+                        if (email == "admin@petshop.com") {
+                            role = "r3"
+                        } else if (email == "linh.nguyen@avocadopet.vn" || email == "pham.quoc@avocadopet.vn") {
+                            role = "r2"
+                        }
+
+                        val sdt = doc.getString("soDienThoai")
+                            ?: doc.getString("so_dien_thoai")
+                            ?: doc.getString("phone")
+                            ?: doc.getString("sdt")
+                            ?: "0901234567"
+
+                        val a = AccountItem(
+                            maTaiKhoan = doc.getString("maTaiKhoan") ?: doc.id,
+                            maVaiTro = role,
+                            email = email,
+                            soDienThoai = sdt,
+                            matKhau = doc.getString("matKhau") ?: "123456",
+                            tenTaiKhoan = doc.getString("tenTaiKhoan") ?: doc.getString("ten_tai_khoan") ?: email.substringBefore("@"),
+                            xacThuc = doc.getBoolean("xacThuc") ?: true,
+                            roleTitle = doc.getString("roleTitle") ?: if (role == "r3") "Quản lý (QL-01)" else if (role == "r2") "Nhân viên (NV)" else "Khách hàng"
+                        )
+                        accounts.add(a)
+                    }
+                }
+            }
+
+            // 6. Sync Promotions (Mapping exact Firestore fields: ten_khuyen_mai, han_muc_khuyen_mai, ngay_ket_thuc, trang_thai_khuyen_mai)
+            db.collection("promotions").get().addOnSuccessListener { snapshot ->
+                if (!snapshot.isEmpty) {
+                    promotions.clear()
+                    for (doc in snapshot.documents) {
+                        val title = doc.getString("ten_khuyen_mai")
+                            ?: doc.getString("title")
+                            ?: "Chương trình khuyến mãi"
+
+                        val discount = doc.getString("han_muc_khuyen_mai")
+                            ?: doc.getString("discount")
+                            ?: "Giảm giá ưu đãi"
+
+                        val dateRange = doc.getString("ngay_ket_thuc")
+                            ?: doc.getString("dateRange")
+                            ?: doc.getString("date_range")
+                            ?: "Áp dụng toàn hệ thống"
+
+                        val status = doc.getString("trang_thai_khuyen_mai")
+                            ?: doc.getString("status")
+                            ?: "Đang chạy"
+
+                        val pr = PromotionItem(
+                            id = doc.getString("ma_khuyen_mai") ?: doc.id,
+                            title = title,
+                            discount = discount,
+                            dateRange = dateRange,
+                            status = if (status.contains("hết hạn", true) || status.contains("Tạm dừng", true)) "Tạm dừng" else "Đang chạy",
+                            revenue = "28.450.000đ"
+                        )
+                        promotions.add(pr)
+                    }
+                }
+            }
+
             onSynced()
         } catch (e: Exception) {
             onSynced()
@@ -260,7 +329,7 @@ object PetShopRepository {
                 if (successCount == totalCollections) onResult(true, "Đã tải toàn bộ dữ liệu mẫu lên Firebase thành công!")
             }
 
-            // 5. Orders (Using snake_case keys matching orders.json)
+            // 5. Orders
             val orderBatch = db.batch()
             for (o in orders) {
                 val ref = db.collection("orders").document(o.maDonHang)
