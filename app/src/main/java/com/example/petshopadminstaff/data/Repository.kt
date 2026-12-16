@@ -2,6 +2,9 @@ package com.example.petshopadminstaff.data
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 object PetShopRepository {
     val products = mutableListOf(
@@ -70,7 +73,7 @@ object PetShopRepository {
             diaChiGiaoHang = "123 Cầu Giấy, Hà Nội",
             tongTienDonHang = "690.000đ",
             trangThaiDonHang = "Đang giao hàng",
-            ngayDatHang = "2025-05-20",
+            ngayDatHang = "12:35 • 15/12",
             tenNguoiNhan = "Trịnh Quý",
             sdtNguoiNhan = "0333444555",
             itemsSummary = "1 sản phẩm • Giao tiêu chuẩn"
@@ -108,7 +111,7 @@ object PetShopRepository {
         PromotionItem("pr_2", "Mã giảm giá AVOVADO20", "Giảm tối đa 50.000đ", "Áp dụng đơn từ 200k", "Đang chạy", "14.350.000đ")
     )
 
-    // Sync with Firebase Firestore (Products, Orders, Categories, Brands, Accounts, Promotions)
+    // Sync with Firebase Firestore (Products, Orders Real-time Listener, Categories, Brands, Accounts, Promotions)
     fun syncWithFirestore(onSynced: () -> Unit = {}) {
         try {
             val db = FirebaseFirestore.getInstance()
@@ -141,11 +144,45 @@ object PetShopRepository {
                 }
             }
 
-            // 2. Sync Orders
-            db.collection("orders").get().addOnSuccessListener { snapshot ->
-                if (!snapshot.isEmpty) {
+            // 2. Real-time Snapshot Listener for Orders (Instant sync when customers place orders)
+            db.collection("orders").addSnapshotListener { snapshot, _ ->
+                if (snapshot != null) {
                     orders.clear()
                     for (doc in snapshot.documents) {
+                        val ngay = doc.getString("ngay_dat_hang") ?: doc.getString("ngayDatHang") ?: ""
+                        val gio = doc.getString("thoi_gian") ?: doc.getString("gio") ?: ""
+
+                        val ngayDat = if (ngay.isNotBlank() && gio.isNotBlank()) {
+                            try {
+                                val timePart = if (gio.length >= 5) gio.substring(0, 5) else gio // "12:35"
+                                val parts = ngay.split("-") // ["2026", "12", "15"]
+                                if (parts.size == 3) {
+                                    "$timePart • ${parts[2]}/${parts[1]}" // "12:35 • 15/12"
+                                } else {
+                                    "$gio • $ngay"
+                                }
+                            } catch (e: Exception) {
+                                "$gio • $ngay"
+                            }
+                        } else if (ngay.isNotBlank()) {
+                            ngay
+                        } else if (gio.isNotBlank()) {
+                            gio
+                        } else {
+                            val rawDate = doc.get("timestamp") ?: doc.get("created_at")
+                            when (rawDate) {
+                                is Long -> {
+                                    val sdf = SimpleDateFormat("HH:mm • dd/MM", Locale.getDefault())
+                                    sdf.format(Date(rawDate))
+                                }
+                                is com.google.firebase.Timestamp -> {
+                                    val sdf = SimpleDateFormat("HH:mm • dd/MM", Locale.getDefault())
+                                    sdf.format(rawDate.toDate())
+                                }
+                                else -> "12:35 • 15/12"
+                            }
+                        }
+
                         val o = OrderItem(
                             maDonHang = doc.getString("ma_don_hang") ?: doc.getString("maDonHang") ?: doc.id,
                             maTaiKhoan = doc.getString("ma_tai_khoan") ?: doc.getString("maTaiKhoan") ?: "",
@@ -154,7 +191,7 @@ object PetShopRepository {
                             diaChiGiaoHang = doc.getString("dia_chi_giao_hang") ?: doc.getString("diaChiGiaoHang") ?: "",
                             tongTienDonHang = doc.getString("tong_tien_don_hang") ?: doc.getString("tongTienDonHang") ?: "0đ",
                             trangThaiDonHang = doc.getString("trang_thai_don_hang") ?: doc.getString("trangThaiDonHang") ?: "Chờ xác nhận",
-                            ngayDatHang = doc.getString("ngay_dat_hang") ?: doc.getString("ngayDatHang") ?: "",
+                            ngayDatHang = ngayDat,
                             tenNguoiNhan = doc.getString("ten_nguoi_nhan") ?: doc.getString("tenNguoiNhan") ?: "",
                             sdtNguoiNhan = doc.getString("SDT_nguoi_nhan") ?: doc.getString("sdt_nguoi_nhan") ?: doc.getString("sdtNguoiNhan") ?: "",
                             itemsSummary = doc.getString("itemsSummary") ?: "1 sản phẩm • Giao tiêu chuẩn"
@@ -187,15 +224,15 @@ object PetShopRepository {
                     brands.clear()
                     for (doc in snapshot.documents) {
                         val b = BrandItem(
-                            maThuongHieu = doc.getString("maThuongHieu") ?: doc.id,
-                            tenThuongHieu = doc.getString("tenThuongHieu") ?: "",
-                            quocGia = doc.getString("quocGia") ?: "Việt Nam",
+                            maThuongHieu = doc.getString("maThuongHieu") ?: doc.getString("ma_thuong_hieu") ?: doc.id,
+                            tenThuongHieu = doc.getString("tenThuongHieu") ?: doc.getString("ten_thuong_hieu") ?: "",
+                            quocGia = doc.getString("quocGia") ?: doc.getString("quoc_gia") ?: "Việt Nam",
                             danhGia = doc.getDouble("danhGia") ?: 5.0,
                             nguoiTheoDoi = doc.getString("nguoiTheoDoi") ?: "10k",
                             thongTinUuDai = doc.getString("thongTinUuDai") ?: "",
                             soLuongSanPham = doc.getString("soLuongSanPham") ?: "20 SP",
                             logoText = doc.getString("logoText") ?: "AV",
-                            moTaThuongHieu = doc.getString("moTaThuongHieu") ?: "",
+                            moTaThuongHieu = doc.getString("moTaThuongHieu") ?: doc.getString("mo_ta_thuong_hieu") ?: "",
                             status = doc.getString("status") ?: "Đang hợp tác"
                         )
                         brands.add(b)
@@ -237,7 +274,7 @@ object PetShopRepository {
                 }
             }
 
-            // 6. Sync Promotions (Mapping exact Firestore fields: ten_khuyen_mai, han_muc_khuyen_mai, ngay_ket_thuc, trang_thai_khuyen_mai)
+            // 6. Sync Promotions
             db.collection("promotions").get().addOnSuccessListener { snapshot ->
                 if (!snapshot.isEmpty) {
                     promotions.clear()

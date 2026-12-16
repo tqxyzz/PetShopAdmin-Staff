@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.petshopadminstaff.data.BrandItem
@@ -23,6 +24,8 @@ import com.google.firebase.firestore.FirebaseFirestore
 @Composable
 fun BrandManagementScreen(onBack: () -> Unit) {
     var showAddDialog by remember { mutableStateOf(false) }
+    var showEditDialog by remember { mutableStateOf(false) }
+    var currentBrandToEdit by remember { mutableStateOf<BrandItem?>(null) }
     var brandNameInput by remember { mutableStateOf("") }
     var brandOriginInput by remember { mutableStateOf("") }
     var brandDescInput by remember { mutableStateOf("") }
@@ -32,6 +35,7 @@ fun BrandManagementScreen(onBack: () -> Unit) {
         PetShopRepository.brands
     }
 
+    // Add Brand Dialog
     if (showAddDialog) {
         AlertDialog(
             onDismissRequest = { showAddDialog = false },
@@ -78,7 +82,6 @@ fun BrandManagementScreen(onBack: () -> Unit) {
                             )
                             PetShopRepository.brands.add(newBrand)
 
-                            // Push to Firebase Firestore matching console schema (ma_thuong_hieu, ten_thuong_hieu, mo_ta_thuong_hieu)
                             val brandMap = mapOf(
                                 "ma_thuong_hieu" to brandId,
                                 "ten_thuong_hieu" to brandNameInput.trim(),
@@ -109,6 +112,72 @@ fun BrandManagementScreen(onBack: () -> Unit) {
         )
     }
 
+    // Edit Brand Dialog
+    if (showEditDialog && currentBrandToEdit != null) {
+        AlertDialog(
+            onDismissRequest = { showEditDialog = false },
+            title = { Text(text = "Sửa thông tin thương hiệu", fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = brandNameInput,
+                        onValueChange = { brandNameInput = it },
+                        label = { Text("Tên thương hiệu") },
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = brandOriginInput,
+                        onValueChange = { brandOriginInput = it },
+                        label = { Text("Xuất xứ") },
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = brandDescInput,
+                        onValueChange = { brandDescInput = it },
+                        label = { Text("Mô tả thương hiệu") },
+                        singleLine = true
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (brandNameInput.isNotBlank() && currentBrandToEdit != null) {
+                            currentBrandToEdit!!.tenThuongHieu = brandNameInput.trim()
+                            currentBrandToEdit!!.quocGia = brandOriginInput.trim()
+                            currentBrandToEdit!!.moTaThuongHieu = brandDescInput.trim()
+                            reloadKey++
+
+                            val db = FirebaseFirestore.getInstance()
+                            db.collection("brands").document(currentBrandToEdit!!.maThuongHieu)
+                                .update(
+                                    mapOf(
+                                        "ten_thuong_hieu" to brandNameInput.trim(),
+                                        "quoc_gia" to brandOriginInput.trim(),
+                                        "mo_ta_thuong_hieu" to brandDescInput.trim()
+                                    )
+                                )
+
+                            brandNameInput = ""
+                            brandOriginInput = ""
+                            brandDescInput = ""
+                            showEditDialog = false
+                            currentBrandToEdit = null
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryCTA)
+                ) {
+                    Text("Cập nhật", color = OnPrimary)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showEditDialog = false }) {
+                    Text("Hủy")
+                }
+            }
+        )
+    }
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -116,7 +185,7 @@ fun BrandManagementScreen(onBack: () -> Unit) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Header matching Figma screenshot
+        // Header
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -132,32 +201,37 @@ fun BrandManagementScreen(onBack: () -> Unit) {
                     Text(text = "←", fontSize = 16.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold)
                 }
                 Column {
-                    Text(text = "QUẢN LÝ THƯƠNG HIỆU", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MutedText)
-                    Text(text = "Thương hiệu đối tác", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+                    Text(text = "QUẢN LÝ THƯƠNG HIỆU", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MutedText, maxLines = 1, softWrap = false)
+                    Text(text = "Thương hiệu đối tác", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
 
-        // Add Brand Button matching user request
+        // Add Brand Button
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = "Danh sách thương hiệu (${brandList.size})", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+                Text(text = "Danh sách thương hiệu (${brandList.size})", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Button(
-                    onClick = { showAddDialog = true },
+                    onClick = {
+                        brandNameInput = ""
+                        brandOriginInput = ""
+                        brandDescInput = ""
+                        showAddDialog = true
+                    },
                     colors = ButtonDefaults.buttonColors(containerColor = PrimaryCTA),
                     shape = RoundedCornerShape(8.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                 ) {
-                    Text(text = "+ Thêm thương hiệu mới", fontSize = 11.sp, color = OnPrimary, fontWeight = FontWeight.Bold)
+                    Text(text = "+ Thêm thương hiệu mới", fontSize = 11.sp, color = OnPrimary, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                 }
             }
         }
 
-        // Brand Cards matching Figma screenshot
+        // Brand Cards with stacked layout to prevent text truncation
         items(brandList, key = { it.maThuongHieu }) { brand ->
             val isActive = brand.status == "Đang hợp tác"
 
@@ -167,69 +241,89 @@ fun BrandManagementScreen(onBack: () -> Unit) {
                 colors = CardDefaults.cardColors(containerColor = CardSurface),
                 border = BorderStroke(1.dp, BorderDivider)
             ) {
-                Row(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(50.dp)
-                            .clip(CircleShape)
-                            .background(SecondarySoft),
-                        contentAlignment = Alignment.Center
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text(
-                            text = brand.logoText.ifBlank { brand.tenThuongHieu.take(2).uppercase() },
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = PrimaryCTA
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.width(14.dp))
-
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(text = brand.tenThuongHieu, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = if (isActive) "${brand.quocGia} • Đang hợp tác (${brand.soLuongSanPham})" else "${brand.quocGia} • Ngừng sử dụng",
-                            fontSize = 12.sp,
-                            color = if (isActive) SecondaryText else MutedText
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Button(
-                            onClick = { },
-                            colors = ButtonDefaults.buttonColors(containerColor = SecondarySurface),
-                            shape = RoundedCornerShape(8.dp),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
-                        ) {
-                            Text(text = "Sửa", fontSize = 12.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold)
-                        }
-
-                        Button(
-                            onClick = {
-                                brand.status = if (isActive) "Ngừng sử dụng" else "Đang hợp tác"
-                                reloadKey++
-                                val db = FirebaseFirestore.getInstance()
-                                db.collection("brands").document(brand.maThuongHieu)
-                                    .update("status", brand.status)
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = if (isActive) WarningBg else SuccessBg),
-                            shape = RoundedCornerShape(8.dp),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .background(SecondarySoft),
+                            contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = if (isActive) "Ngừng dùng" else "Kích hoạt",
-                                fontSize = 11.sp,
+                                text = brand.logoText.ifBlank { brand.tenThuongHieu.take(2).uppercase() },
+                                fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = if (isActive) WarningText else SuccessText
+                                color = PrimaryCTA
                             )
+                        }
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(text = brand.tenThuongHieu, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = if (isActive) "${brand.quocGia} • Đang hợp tác (${brand.soLuongSanPham})" else "${brand.quocGia} • Ngừng sử dụng",
+                                fontSize = 11.sp,
+                                color = if (isActive) SecondaryText else MutedText,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(color = BorderDivider, thickness = 0.5.dp)
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Button(
+                                onClick = {
+                                    currentBrandToEdit = brand
+                                    brandNameInput = brand.tenThuongHieu
+                                    brandOriginInput = brand.quocGia
+                                    brandDescInput = brand.moTaThuongHieu
+                                    showEditDialog = true
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = SecondarySurface),
+                                shape = RoundedCornerShape(8.dp),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                            ) {
+                                Text(text = "Sửa", fontSize = 11.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                            }
+
+                            Button(
+                                onClick = {
+                                    brand.status = if (isActive) "Ngừng sử dụng" else "Đang hợp tác"
+                                    reloadKey++
+                                    val db = FirebaseFirestore.getInstance()
+                                    db.collection("brands").document(brand.maThuongHieu)
+                                        .update("status", brand.status)
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = if (isActive) WarningBg else SuccessBg),
+                                shape = RoundedCornerShape(8.dp),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                            ) {
+                                Text(
+                                    text = if (isActive) "Ngừng dùng" else "Kích hoạt",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (isActive) WarningText else SuccessText,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
                         }
                     }
                 }

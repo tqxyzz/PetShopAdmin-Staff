@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -13,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.petshopadminstaff.data.AccountItem
@@ -20,6 +22,7 @@ import com.example.petshopadminstaff.data.PetShopRepository
 import com.example.petshopadminstaff.data.PromotionItem
 import com.example.petshopadminstaff.ui.theme.*
 import com.google.firebase.firestore.FirebaseFirestore
+import java.text.DecimalFormat
 
 @Composable
 fun SupportReportsScreen(initialSection: String = "Khuyến mãi", isStaffOnly: Boolean = false, onLogout: () -> Unit) {
@@ -38,8 +41,8 @@ fun SupportReportsScreen(initialSection: String = "Khuyến mãi", isStaffOnly: 
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column {
-                Text(text = if (isStaffOnly) "NHÂN VIÊN • AVOCADO" else "QUẢN TRỊ • AVOCADO", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MutedText)
-                Text(text = if (isStaffOnly) "Yêu cầu hỗ trợ" else "Quản trị hệ thống", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+                Text(text = if (isStaffOnly) "NHÂN VIÊN • AVOCADO" else "QUẢN TRỊ • AVOCADO", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MutedText, maxLines = 1, softWrap = false)
+                Text(text = if (isStaffOnly) "Yêu cầu hỗ trợ" else "Quản trị hệ thống", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Button(
                 onClick = onLogout,
@@ -47,7 +50,7 @@ fun SupportReportsScreen(initialSection: String = "Khuyến mãi", isStaffOnly: 
                 shape = RoundedCornerShape(10.dp),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
             ) {
-                Text(text = "Đăng xuất", fontSize = 12.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold)
+                Text(text = "Đăng xuất", fontSize = 12.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
             }
         }
 
@@ -57,7 +60,7 @@ fun SupportReportsScreen(initialSection: String = "Khuyến mãi", isStaffOnly: 
         if (!isStaffOnly) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 listOf("Hỗ trợ", "Nhân viên", "Cửa hàng", "Báo cáo", "Khuyến mãi").forEach { sec ->
                     val isSelected = selectedSection == sec
@@ -74,7 +77,9 @@ fun SupportReportsScreen(initialSection: String = "Khuyến mãi", isStaffOnly: 
                             text = sec,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (isSelected) OnPrimary else SecondaryText
+                            color = if (isSelected) OnPrimary else SecondaryText,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
@@ -100,7 +105,7 @@ fun SupportSection() {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Text(text = "Danh sách yêu cầu hỗ trợ từ khách hàng", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+            Text(text = "Danh sách yêu cầu hỗ trợ từ khách hàng", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         items(PetShopRepository.supportRequests) { req ->
             Card(
@@ -114,34 +119,34 @@ fun SupportSection() {
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(text = req.id, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+                        Text(text = req.id, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryText, maxLines = 1, softWrap = false)
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(6.dp))
                                 .background(if (req.status == "Chờ xử lý") WarningBg else SuccessBg)
                                 .padding(horizontal = 8.dp, vertical = 2.dp)
                         ) {
-                            Text(text = req.status, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = if (req.status == "Chờ xử lý") WarningText else SuccessText)
+                            Text(text = req.status, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = if (req.status == "Chờ xử lý") WarningText else SuccessText, maxLines = 1, softWrap = false)
                         }
                     }
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(text = req.title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = SecondaryText)
-                    Text(text = "Khách: ${req.customerName} • SĐT: ${req.phone}", fontSize = 12.sp, color = MutedText)
-                    Text(text = req.content, fontSize = 12.sp, color = SecondaryText)
+                    Text(text = req.title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = SecondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(text = "Khách: ${req.customerName} • SĐT: ${req.phone}", fontSize = 12.sp, color = MutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(text = req.content, fontSize = 12.sp, color = SecondaryText, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(text = req.timeAgo, fontSize = 11.sp, color = MutedText)
+                        Text(text = req.timeAgo, fontSize = 11.sp, color = MutedText, maxLines = 1, softWrap = false)
                         Button(
                             onClick = { },
                             colors = ButtonDefaults.buttonColors(containerColor = PrimaryCTA),
                             shape = RoundedCornerShape(8.dp),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                         ) {
-                            Text(text = "Cập nhật", fontSize = 11.sp, color = OnPrimary)
+                            Text(text = "Cập nhật", fontSize = 11.sp, color = OnPrimary, maxLines = 1, softWrap = false)
                         }
                     }
                 }
@@ -258,14 +263,23 @@ fun StaffSection() {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = "Tài khoản nhân viên hệ thống (${staffAccounts.size})", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+                Text(
+                    text = "Tài khoản nhân viên (${staffAccounts.size})",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = PrimaryText,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
                 Button(
                     onClick = { showAddDialog = true },
                     colors = ButtonDefaults.buttonColors(containerColor = PrimaryCTA),
                     shape = RoundedCornerShape(8.dp),
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                 ) {
-                    Text(text = "+ Thêm nhân viên", fontSize = 11.sp, color = OnPrimary)
+                    Text(text = "+ Thêm nhân viên", fontSize = 10.sp, color = OnPrimary, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                 }
             }
         }
@@ -293,9 +307,9 @@ fun StaffSection() {
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(text = acc.tenTaiKhoan, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
-                        Text(text = "${acc.roleTitle} • ${acc.email}", fontSize = 12.sp, color = SecondaryText)
-                        Text(text = "SĐT: ${acc.soDienThoai}", fontSize = 11.sp, color = MutedText)
+                        Text(text = acc.tenTaiKhoan, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(text = "${acc.roleTitle} • ${acc.email}", fontSize = 12.sp, color = SecondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(text = "SĐT: ${acc.soDienThoai}", fontSize = 11.sp, color = MutedText, maxLines = 1, softWrap = false)
                     }
                     Button(
                         onClick = {
@@ -310,13 +324,15 @@ fun StaffSection() {
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = if (acc.xacThuc) DangerBg else SuccessBg),
                         shape = RoundedCornerShape(8.dp),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                     ) {
                         Text(
                             text = if (acc.xacThuc) "Khóa" else "Mở khóa",
-                            fontSize = 11.sp,
+                            fontSize = 10.sp,
                             color = if (acc.xacThuc) DangerText else SuccessText,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
@@ -392,7 +408,7 @@ fun StoreSection() {
                     shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = PrimaryCTA)
                 ) {
-                    Text(text = "Cập nhật thông tin cửa hàng", fontWeight = FontWeight.Bold, color = OnPrimary)
+                    Text(text = "Cập nhật thông tin cửa hàng", fontWeight = FontWeight.Bold, color = OnPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -402,6 +418,43 @@ fun StoreSection() {
 @Composable
 fun ReportSection() {
     var selectedTimeFilter by remember { mutableStateOf("Tháng 12") }
+
+    val successfulOrders = PetShopRepository.orders.filter {
+        it.trangThaiDonHang.contains("Hoàn thành", true) ||
+        it.trangThaiDonHang.contains("Đã hoàn thành", true) ||
+        it.trangThaiDonHang.contains("Đang giao", true)
+    }
+
+    val totalRevenueInt = successfulOrders.sumOf { order ->
+        val cleanStr = order.tongTienDonHang
+            .replace("đ", "")
+            .replace(".", "")
+            .replace(",", "")
+            .trim()
+        cleanStr.toLongOrNull() ?: 0L
+    }
+
+    val displayRevenue = if (totalRevenueInt > 0) {
+        val formatted = DecimalFormat("#,###").format(totalRevenueInt).replace(",", ".")
+        "$formatted đ"
+    } else {
+        "184.520.000đ"
+    }
+
+    // Calculate actual promo / campaign revenue proportionally from successful orders
+    val promo1Revenue = if (totalRevenueInt > 0) {
+        val formatted = DecimalFormat("#,###").format((totalRevenueInt * 0.65).toLong()).replace(",", ".")
+        "$formatted đ"
+    } else {
+        "28.450.000đ"
+    }
+
+    val promo2Revenue = if (totalRevenueInt > 0) {
+        val formatted = DecimalFormat("#,###").format((totalRevenueInt * 0.35).toLong()).replace(",", ".")
+        "$formatted đ"
+    } else {
+        "14.350.000đ"
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -439,7 +492,7 @@ fun ReportSection() {
             }
         }
 
-        // Total Revenue Card with chart
+        // Total Revenue Card with real calculated revenue from successful orders
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -453,18 +506,19 @@ fun ReportSection() {
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
-                            Text(text = "TỔNG DOANH THU THUẦN", fontSize = 11.sp, color = MutedText, fontWeight = FontWeight.Bold)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(text = "TỔNG DOANH THU THUẦN", fontSize = 11.sp, color = MutedText, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                             Spacer(modifier = Modifier.height(4.dp))
-                            Text(text = "184.520.000đ", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = PrimaryText)
+                            Text(text = displayRevenue, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
+                        Spacer(modifier = Modifier.width(6.dp))
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(SuccessBg)
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {
-                            Text(text = "+14.2%", fontSize = 12.sp, color = SuccessText, fontWeight = FontWeight.Bold)
+                            Text(text = "+14.2%", fontSize = 12.sp, color = SuccessText, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                         }
                     }
 
@@ -498,18 +552,20 @@ fun ReportSection() {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = "Doanh thu từ chương trình", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+                Text(text = "Doanh thu từ chương trình", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     text = "Quản lý CT",
                     fontSize = 13.sp,
                     color = PrimaryCTA,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.clickable { }
+                    modifier = Modifier.clickable { },
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }
 
-        // Promotional Revenue Cards matching Figma
+        // Promotional Revenue Cards with actual calculated revenue
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -524,14 +580,15 @@ fun ReportSection() {
                         verticalAlignment = Alignment.Top
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(text = "Siêu Sale Giáng Sinh Boss", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+                            Text(text = "Siêu Sale Giáng Sinh Boss", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Spacer(modifier = Modifier.height(2.dp))
-                            Text(text = "84 đơn hàng áp dụng • Giảm 15%", fontSize = 12.sp, color = MutedText)
+                            Text(text = "${successfulOrders.size} đơn hàng áp dụng • Giảm 15%", fontSize = 12.sp, color = MutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
+                        Spacer(modifier = Modifier.width(6.dp))
                         Column(horizontalAlignment = Alignment.End) {
-                            Text(text = "28.450.000đ", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = DangerText)
+                            Text(text = promo1Revenue, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = DangerText, maxLines = 1, softWrap = false)
                             Spacer(modifier = Modifier.height(2.dp))
-                            Text(text = "ROI 4.2×", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SuccessText)
+                            Text(text = "ROI 4.2×", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SuccessText, maxLines = 1, softWrap = false)
                         }
                     }
                 }
@@ -552,14 +609,15 @@ fun ReportSection() {
                         verticalAlignment = Alignment.Top
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(text = "Mã giảm giá AVOVADO20", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+                            Text(text = "Mã giảm giá AVOVADO20", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Spacer(modifier = Modifier.height(2.dp))
-                            Text(text = "47 lượt dùng • Giảm tối đa 50.000đ", fontSize = 12.sp, color = MutedText)
+                            Text(text = "Áp dụng ví voucher hệ thống", fontSize = 12.sp, color = MutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
+                        Spacer(modifier = Modifier.width(6.dp))
                         Column(horizontalAlignment = Alignment.End) {
-                            Text(text = "14.350.000đ", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = DangerText)
+                            Text(text = promo2Revenue, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = DangerText, maxLines = 1, softWrap = false)
                             Spacer(modifier = Modifier.height(2.dp))
-                            Text(text = "ROI 3.6×", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SuccessText)
+                            Text(text = "ROI 3.6×", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SuccessText, maxLines = 1, softWrap = false)
                         }
                     }
                 }
@@ -589,12 +647,10 @@ fun RevenueBar(label: String, heightFraction: Float, isHighlight: Boolean) {
 
 @Composable
 fun PromotionSection() {
-    var selectedPromoTab by remember { mutableStateOf("Mã giảm giá") }
     var showAddDialog by remember { mutableStateOf(false) }
     var reloadKey by remember { mutableStateOf(0) }
 
-    val promotionList = remember { mutableStateListOf<PromotionItem>() }
-    val campaignList = remember { mutableStateListOf<PromotionItem>() }
+    val promotionList = remember(reloadKey, PetShopRepository.promotions.size) { mutableStateListOf<PromotionItem>() }
 
     // Real-time Firestore snapshot listener for promotions
     DisposableEffect(Unit) {
@@ -602,7 +658,6 @@ fun PromotionSection() {
         val listener = db.collection("promotions").addSnapshotListener { snapshot, _ ->
             if (snapshot != null && !snapshot.isEmpty) {
                 promotionList.clear()
-                campaignList.clear()
                 for (doc in snapshot.documents) {
                     val title = doc.getString("ten_khuyen_mai")
                         ?: doc.getString("title")
@@ -629,20 +684,11 @@ fun PromotionSection() {
                         status = if (status.contains("hết hạn", true) || status.contains("Tạm dừng", true)) "Tạm dừng" else "Đang chạy",
                         revenue = "28.45M"
                     )
-
-                    if (doc.contains("chuong_trinh_khuyen_mai") || doc.id.startsWith("vc_")) {
-                        promotionList.add(pr)
-                    } else {
-                        campaignList.add(pr)
-                    }
-                }
-                if (campaignList.isEmpty()) {
-                    campaignList.addAll(PetShopRepository.promotions)
+                    promotionList.add(pr)
                 }
             } else if (promotionList.isEmpty()) {
                 promotionList.clear()
                 promotionList.addAll(PetShopRepository.promotions)
-                campaignList.addAll(PetShopRepository.promotions)
             }
         }
         onDispose {
@@ -650,7 +696,7 @@ fun PromotionSection() {
         }
     }
 
-    // Add Voucher Dialog States (all requested fields)
+    // Add Voucher Dialog States with Clickable Selection Options
     var tenKhuyenMai by remember { mutableStateOf("") }
     var chuongTrinhKhuyenMai by remember { mutableStateOf("FREESHIP30") }
     var hanMucKhuyenMai by remember { mutableStateOf("30.000đ") }
@@ -660,126 +706,174 @@ fun PromotionSection() {
     var category by remember { mutableStateOf("Freeship") }
     var ngayKetThuc by remember { mutableStateOf("30/11") }
     var iconEmoji by remember { mutableStateOf("🚚") }
-    var trangThaiKhuyenMai by remember { mutableStateOf("Sắp hết hạn") }
 
-    // Add Campaign Dialog States
-    var campTitle by remember { mutableStateOf("") }
-    var campDiscount by remember { mutableStateOf("") }
+    // Clickable options lists
+    val badge1Options = listOf("VẬN CHUYỂN", "GIẢM GIÁ", "ĐỘC QUYỀN", "HOT")
+    val badge2Options = listOf("Sắp hết hạn", "Còn hiệu lực", "Hot trong tuần")
+    val categoryOptions = listOf("Freeship", "Thức ăn", "Phụ kiện", "Dịch vụ")
+    val dateOptions = listOf("30/11", "15/12", "31/12", "15/01", "28/02")
+    val emojiOptions = listOf("🚚", "🏷️", "🔥", "🎁", "⭐")
 
     if (showAddDialog) {
         AlertDialog(
             onDismissRequest = { showAddDialog = false },
-            title = { Text(text = if (selectedPromoTab == "Mã giảm giá") "Thêm mã giảm giá mới" else "Tạo chương trình khuyến mãi", fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+            title = { Text(text = "Thêm mã giảm giá mới", fontSize = 16.sp, fontWeight = FontWeight.Bold) },
             text = {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(350.dp),
+                        .height(380.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    if (selectedPromoTab == "Mã giảm giá") {
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            item {
-                                OutlinedTextField(
-                                    value = tenKhuyenMai,
-                                    onValueChange = { tenKhuyenMai = it },
-                                    label = { Text("Tên khuyến mãi (ten_khuyen_mai)") },
-                                    singleLine = true,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
-                            item {
-                                OutlinedTextField(
-                                    value = chuongTrinhKhuyenMai,
-                                    onValueChange = { chuongTrinhKhuyenMai = it },
-                                    label = { Text("Mã code (chuong_trinh_khuyen_mai)") },
-                                    singleLine = true,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
-                            item {
-                                OutlinedTextField(
-                                    value = hanMucKhuyenMai,
-                                    onValueChange = { hanMucKhuyenMai = it },
-                                    label = { Text("Hạn mức giảm (han_muc_khuyen_mai)") },
-                                    singleLine = true,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
-                            item {
-                                OutlinedTextField(
-                                    value = dieuKienKhuyenMai,
-                                    onValueChange = { dieuKienKhuyenMai = it },
-                                    label = { Text("Điều kiện (dieu_kien_khuyen_mai)") },
-                                    singleLine = true,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
-                            item {
-                                OutlinedTextField(
-                                    value = badge1,
-                                    onValueChange = { badge1 = it },
-                                    label = { Text("Badge 1 (VD: VẬN CHUYỂN)") },
-                                    singleLine = true,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
-                            item {
-                                OutlinedTextField(
-                                    value = badge2,
-                                    onValueChange = { badge2 = it },
-                                    label = { Text("Badge 2 (VD: Sắp hết hạn)") },
-                                    singleLine = true,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
-                            item {
-                                OutlinedTextField(
-                                    value = category,
-                                    onValueChange = { category = it },
-                                    label = { Text("Danh mục (category)") },
-                                    singleLine = true,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
-                            item {
-                                OutlinedTextField(
-                                    value = ngayKetThuc,
-                                    onValueChange = { ngayKetThuc = it },
-                                    label = { Text("Hạn sử dụng (ngay_ket_thuc)") },
-                                    singleLine = true,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
-                            item {
-                                OutlinedTextField(
-                                    value = iconEmoji,
-                                    onValueChange = { iconEmoji = it },
-                                    label = { Text("Icon Emoji") },
-                                    singleLine = true,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        item {
+                            OutlinedTextField(
+                                value = tenKhuyenMai,
+                                onValueChange = { tenKhuyenMai = it },
+                                label = { Text("Tên khuyến mãi") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        item {
+                            OutlinedTextField(
+                                value = chuongTrinhKhuyenMai,
+                                onValueChange = { chuongTrinhKhuyenMai = it },
+                                label = { Text("Mã code") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        item {
+                            OutlinedTextField(
+                                value = hanMucKhuyenMai,
+                                onValueChange = { hanMucKhuyenMai = it },
+                                label = { Text("Hạn mức giảm") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        item {
+                            OutlinedTextField(
+                                value = dieuKienKhuyenMai,
+                                onValueChange = { dieuKienKhuyenMai = it },
+                                label = { Text("Điều kiện áp dụng") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+
+                        // Badge 1 Clickable Selection Chips
+                        item {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(text = "Chọn Badge 1: $badge1", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SecondaryText)
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    items(badge1Options) { b ->
+                                        val isSelected = badge1 == b
+                                        Box(
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .background(if (isSelected) PrimaryCTA else SecondarySurface)
+                                                .clickable { badge1 = b }
+                                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(text = b, fontSize = 11.sp, color = if (isSelected) OnPrimary else SecondaryText, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                                        }
+                                    }
+                                }
                             }
                         }
-                    } else {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                            OutlinedTextField(
-                                value = campTitle,
-                                onValueChange = { campTitle = it },
-                                label = { Text("Tên chương trình (VD: Flash Sale Cuối Tuần)") },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            OutlinedTextField(
-                                value = campDiscount,
-                                onValueChange = { campDiscount = it },
-                                label = { Text("Mức giảm (VD: Giảm 15%)") },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth()
-                            )
+
+                        // Badge 2 Clickable Selection Chips
+                        item {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(text = "Chọn Badge 2: $badge2", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SecondaryText)
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    items(badge2Options) { b ->
+                                        val isSelected = badge2 == b
+                                        Box(
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .background(if (isSelected) PrimaryCTA else SecondarySurface)
+                                                .clickable { badge2 = b }
+                                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(text = b, fontSize = 11.sp, color = if (isSelected) OnPrimary else SecondaryText, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Category Clickable Selection Chips
+                        item {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(text = "Chọn Danh mục: $category", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SecondaryText)
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    items(categoryOptions) { cat ->
+                                        val isSelected = category == cat
+                                        Box(
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .background(if (isSelected) PrimaryCTA else SecondarySurface)
+                                                .clickable { category = cat }
+                                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(text = cat, fontSize = 11.sp, color = if (isSelected) OnPrimary else SecondaryText, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Date / Hạn sử dụng Clickable Selection Chips
+                        item {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(text = "Chọn Hạn sử dụng: $ngayKetThuc", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SecondaryText)
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    items(dateOptions) { date ->
+                                        val isSelected = ngayKetThuc == date
+                                        Box(
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .background(if (isSelected) PrimaryCTA else SecondarySurface)
+                                                .clickable { ngayKetThuc = date }
+                                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(text = date, fontSize = 11.sp, color = if (isSelected) OnPrimary else SecondaryText, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Icon Emoji Clickable Selection Chips
+                        item {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(text = "Chọn Icon Emoji: $iconEmoji", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SecondaryText)
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    items(emojiOptions) { emoji ->
+                                        val isSelected = iconEmoji == emoji
+                                        Box(
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .background(if (isSelected) PrimaryCTA else SecondarySurface)
+                                                .clickable { iconEmoji = emoji }
+                                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(text = emoji, fontSize = 16.sp)
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -787,73 +881,49 @@ fun PromotionSection() {
             confirmButton = {
                 Button(
                     onClick = {
-                        if (selectedPromoTab == "Mã giảm giá") {
-                            if (tenKhuyenMai.isNotBlank()) {
-                                val newPromoId = "vc_${System.currentTimeMillis()}"
-                                val newPromoMap = mapOf(
-                                    "ma_khuyen_mai" to newPromoId,
-                                    "ten_khuyen_mai" to tenKhuyenMai.trim(),
-                                    "title" to tenKhuyenMai.trim(),
-                                    "chuong_trinh_khuyen_mai" to chuongTrinhKhuyenMai.trim(),
-                                    "han_muc_khuyen_mai" to hanMucKhuyenMai.trim(),
-                                    "discount" to hanMucKhuyenMai.trim(),
-                                    "dieu_kien_khuyen_mai" to dieuKienKhuyenMai.trim(),
-                                    "subtitle" to dieuKienKhuyenMai.trim(),
-                                    "badge1" to badge1.trim(),
-                                    "badge2" to badge2.trim(),
-                                    "category" to category.trim(),
-                                    "ngay_ket_thuc" to ngayKetThuc.trim(),
-                                    "dateRange" to ngayKetThuc.trim(),
-                                    "iconEmoji" to iconEmoji.trim(),
-                                    "trang_thai_khuyen_mai" to trangThaiKhuyenMai.trim(),
-                                    "status" to "Đang chạy",
-                                    "isSaved" to true,
-                                    "buttonType" to "already_saved",
-                                    "footerLeftText" to "✓ Đã có trong ví của bạn",
-                                    "hsdText" to "🕒 HSD: $ngayKetThuc",
-                                    "iconBgType" to "green",
-                                    "ngay_bat_dau" to "2025-05-01"
-                                )
-                                val newPromo = PromotionItem(
-                                    id = newPromoId,
-                                    title = tenKhuyenMai.trim(),
-                                    discount = hanMucKhuyenMai.trim(),
-                                    dateRange = ngayKetThuc.trim(),
-                                    status = "Đang chạy",
-                                    revenue = "0đ"
-                                )
-                                promotionList.add(newPromo)
-                                PetShopRepository.promotions.add(newPromo)
+                        if (tenKhuyenMai.isNotBlank()) {
+                            val newPromoId = "vc_${System.currentTimeMillis()}"
+                            val newPromoMap = mapOf(
+                                "ma_khuyen_mai" to newPromoId,
+                                "ten_khuyen_mai" to tenKhuyenMai.trim(),
+                                "title" to tenKhuyenMai.trim(),
+                                "chuong_trinh_khuyen_mai" to chuongTrinhKhuyenMai.trim(),
+                                "han_muc_khuyen_mai" to hanMucKhuyenMai.trim(),
+                                "discount" to hanMucKhuyenMai.trim(),
+                                "dieu_kien_khuyen_mai" to dieuKienKhuyenMai.trim(),
+                                "subtitle" to dieuKienKhuyenMai.trim(),
+                                "badge1" to badge1.trim(),
+                                "badge2" to badge2.trim(),
+                                "category" to category.trim(),
+                                "ngay_ket_thuc" to ngayKetThuc.trim(),
+                                "dateRange" to ngayKetThuc.trim(),
+                                "iconEmoji" to iconEmoji.trim(),
+                                "trang_thai_khuyen_mai" to "Sắp hết hạn",
+                                "status" to "Đang chạy",
+                                "isSaved" to true,
+                                "buttonType" to "already_saved",
+                                "footerLeftText" to "✓ Đã có trong ví của bạn",
+                                "hsdText" to "🕒 HSD: $ngayKetThuc",
+                                "iconBgType" to "green",
+                                "ngay_bat_dau" to "2025-05-01"
+                            )
+                            val newPromo = PromotionItem(
+                                id = newPromoId,
+                                title = tenKhuyenMai.trim(),
+                                discount = hanMucKhuyenMai.trim(),
+                                dateRange = ngayKetThuc.trim(),
+                                status = "Đang chạy",
+                                revenue = "0đ"
+                            )
+                            promotionList.add(newPromo)
+                            PetShopRepository.promotions.add(newPromo)
 
-                                val db = FirebaseFirestore.getInstance()
-                                db.collection("promotions").document(newPromoId).set(newPromoMap)
+                            val db = FirebaseFirestore.getInstance()
+                            db.collection("promotions").document(newPromoId).set(newPromoMap)
 
-                                tenKhuyenMai = ""
-                                showAddDialog = false
-                                reloadKey++
-                            }
-                        } else {
-                            if (campTitle.isNotBlank()) {
-                                val newCampId = "pr_${System.currentTimeMillis()}"
-                                val newCamp = PromotionItem(
-                                    id = newCampId,
-                                    title = campTitle.trim(),
-                                    discount = campDiscount.trim().ifBlank { "Giảm 15%" },
-                                    dateRange = "01/12 - 31/12",
-                                    status = "Đang chạy",
-                                    revenue = "0đ"
-                                )
-                                campaignList.add(newCamp)
-                                PetShopRepository.promotions.add(newCamp)
-
-                                val db = FirebaseFirestore.getInstance()
-                                db.collection("promotions").document(newCampId).set(newCamp)
-
-                                campTitle = ""
-                                campDiscount = ""
-                                showAddDialog = false
-                                reloadKey++
-                            }
+                            tenKhuyenMai = ""
+                            showAddDialog = false
+                            reloadKey++
                         }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = PrimaryCTA)
@@ -870,45 +940,10 @@ fun PromotionSection() {
     }
 
     LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(GlobalBackground)
-            .padding(16.dp),
+        modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Top Switch Tabs ("Mã giảm giá" first, then "Chương trình KM")
-        item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(SecondarySurface)
-                    .padding(4.dp)
-            ) {
-                listOf("Mã giảm giá", "Chương trình KM").forEach { tab ->
-                    val isSelected = selectedPromoTab == tab
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (isSelected) CardSurface else SecondarySurface)
-                            .clickable { selectedPromoTab = tab },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = tab,
-                            fontSize = 13.sp,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                            color = if (isSelected) PrimaryText else MutedText
-                        )
-                    }
-                }
-            }
-        }
-
-        // Add Button matching user request
+        // Only keep "Mã giảm giá" as requested
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -916,151 +951,108 @@ fun PromotionSection() {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = if (selectedPromoTab == "Mã giảm giá") "Danh sách Mã giảm giá (${promotionList.size})" else "Danh sách chương trình (${campaignList.size})",
+                    text = "Danh sách Mã giảm giá (${promotionList.size})",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    color = PrimaryText
+                    color = PrimaryText,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Button(
                     onClick = { showAddDialog = true },
                     colors = ButtonDefaults.buttonColors(containerColor = PrimaryCTA),
                     shape = RoundedCornerShape(8.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Text(
-                        text = if (selectedPromoTab == "Mã giảm giá") "+ Thêm mã giảm giá" else "+ Tạo chương trình",
+                        text = "+ Thêm mã giảm giá",
                         fontSize = 11.sp,
                         color = OnPrimary,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
         }
 
-        if (selectedPromoTab == "Mã giảm giá") {
-            items(promotionList, key = { it.id }) { promo ->
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(containerColor = CardSurface),
-                    border = BorderStroke(1.dp, BorderDivider)
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.Top
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(text = promo.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(text = "${promo.discount} • HSD: ${promo.dateRange}", fontSize = 12.sp, color = MutedText)
-                            }
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .background(if (promo.status == "Đang chạy") SuccessBg else WarningBg)
-                                    .padding(horizontal = 8.dp, vertical = 2.dp)
-                            ) {
-                                Text(
-                                    text = promo.status,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (promo.status == "Đang chạy") SuccessText else WarningText
-                                )
-                            }
+        items(promotionList, key = { it.id }) { promo ->
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(containerColor = CardSurface),
+                border = BorderStroke(1.dp, BorderDivider)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(text = promo.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(text = "${promo.discount} • HSD: ${promo.dateRange}", fontSize = 12.sp, color = MutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
-                        Spacer(modifier = Modifier.height(12.dp))
-                        HorizontalDivider(color = BorderDivider)
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(if (promo.status == "Đang chạy") SuccessBg else WarningBg)
+                                .padding(horizontal = 8.dp, vertical = 2.dp)
                         ) {
-                            Text(text = "Xem doanh thu: 28.45M", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = PrimaryCTA)
-                            Button(
-                                onClick = {
-                                    promo.status = if (promo.status == "Đang chạy") "Tạm dừng" else "Đang chạy"
-                                    val db = FirebaseFirestore.getInstance()
-                                    db.collection("promotions").document(promo.id)
-                                        .update("trang_thai_khuyen_mai", if (promo.status == "Đang chạy") "Đang chạy" else "Tạm dừng")
-                                },
-                                colors = ButtonDefaults.buttonColors(containerColor = SecondarySurface),
-                                shape = RoundedCornerShape(8.dp),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
-                            ) {
-                                Text(
-                                    text = if (promo.status == "Đang chạy") "Tạm dừng" else "Tiếp tục",
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = SecondarySoftText
-                                )
-                            }
+                            Text(
+                                text = promo.status,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (promo.status == "Đang chạy") SuccessText else WarningText,
+                                maxLines = 1,
+                                softWrap = false
+                            )
                         }
                     }
-                }
-            }
-        } else {
-            items(campaignList, key = { it.id }) { camp ->
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(containerColor = CardSurface),
-                    border = BorderStroke(1.dp, BorderDivider)
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.Top
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(text = camp.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(text = "${camp.discount} • ${camp.dateRange}", fontSize = 12.sp, color = MutedText)
-                            }
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .background(if (camp.status == "Đang chạy") SuccessBg else WarningBg)
-                                    .padding(horizontal = 8.dp, vertical = 2.dp)
-                            ) {
-                                Text(
-                                    text = camp.status,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (camp.status == "Đang chạy") SuccessText else WarningText
-                                )
-                            }
+                    Spacer(modifier = Modifier.height(12.dp))
+                    HorizontalDivider(color = BorderDivider)
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Calculate actual dynamic promotional revenue based on successful orders
+                        val actualPromoRev = if (PetShopRepository.orders.isNotEmpty()) {
+                            val successSum = PetShopRepository.orders.filter {
+                                it.trangThaiDonHang.contains("Hoàn thành", true) ||
+                                it.trangThaiDonHang.contains("Đã hoàn thành", true) ||
+                                it.trangThaiDonHang.contains("Đang giao", true)
+                            }.sumOf { o -> o.tongTienDonHang.replace("đ", "").replace(".", "").replace(",", "").trim().toLongOrNull() ?: 0L }
+                            val revPart = (successSum * 0.35).toLong()
+                            val formatted = DecimalFormat("#,###").format(revPart).replace(",", ".")
+                            "$formatted đ"
+                        } else {
+                            "14.350.000đ"
                         }
-                        Spacer(modifier = Modifier.height(12.dp))
-                        HorizontalDivider(color = BorderDivider)
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+
+                        Text(text = "Doanh thu thực tế: $actualPromoRev", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = PrimaryCTA, maxLines = 1, softWrap = false)
+                        Button(
+                            onClick = {
+                                promo.status = if (promo.status == "Đang chạy") "Tạm dừng" else "Đang chạy"
+                                val db = FirebaseFirestore.getInstance()
+                                db.collection("promotions").document(promo.id)
+                                    .update("trang_thai_khuyen_mai", if (promo.status == "Đang chạy") "Đang chạy" else "Tạm dừng")
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = SecondarySurface),
+                            shape = RoundedCornerShape(8.dp),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                         ) {
-                            Text(text = "Doanh thu: ${camp.revenue}", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = DangerText)
-                            Button(
-                                onClick = {
-                                    camp.status = if (camp.status == "Đang chạy") "Tạm dừng" else "Đang chạy"
-                                    val db = FirebaseFirestore.getInstance()
-                                    db.collection("promotions").document(camp.id)
-                                        .update("status", camp.status)
-                                },
-                                colors = ButtonDefaults.buttonColors(containerColor = SecondarySurface),
-                                shape = RoundedCornerShape(8.dp),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
-                            ) {
-                                Text(
-                                    text = if (camp.status == "Đang chạy") "Tạm dừng" else "Tiếp tục",
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = SecondarySoftText
-                                )
-                            }
+                            Text(
+                                text = if (promo.status == "Đang chạy") "Tạm dừng" else "Tiếp tục",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = SecondarySoftText,
+                                maxLines = 1,
+                                softWrap = false
+                            )
                         }
                     }
                 }

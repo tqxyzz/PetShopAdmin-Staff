@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.petshopadminstaff.data.CategoryItem
@@ -23,6 +24,8 @@ import com.google.firebase.firestore.FirebaseFirestore
 @Composable
 fun CategoryManagementScreen(onBack: () -> Unit) {
     var showAddDialog by remember { mutableStateOf(false) }
+    var showEditDialog by remember { mutableStateOf(false) }
+    var currentCategoryToEdit by remember { mutableStateOf<CategoryItem?>(null) }
     var categoryNameInput by remember { mutableStateOf("") }
     var reloadKey by remember { mutableStateOf(0) }
 
@@ -30,6 +33,7 @@ fun CategoryManagementScreen(onBack: () -> Unit) {
         PetShopRepository.categories
     }
 
+    // Add Category Dialog
     if (showAddDialog) {
         AlertDialog(
             onDismissRequest = { showAddDialog = false },
@@ -65,7 +69,6 @@ fun CategoryManagementScreen(onBack: () -> Unit) {
                             )
                             PetShopRepository.categories.add(newCategory)
 
-                            // Push to Firebase Firestore matching console schema
                             val catMap = mapOf(
                                 "id" to catId,
                                 "title" to categoryNameInput.trim(),
@@ -94,6 +97,49 @@ fun CategoryManagementScreen(onBack: () -> Unit) {
         )
     }
 
+    // Edit Category Dialog
+    if (showEditDialog && currentCategoryToEdit != null) {
+        AlertDialog(
+            onDismissRequest = { showEditDialog = false },
+            title = { Text(text = "Sửa tên danh mục", fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = categoryNameInput,
+                        onValueChange = { categoryNameInput = it },
+                        label = { Text("Tên danh mục") },
+                        singleLine = true
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (categoryNameInput.isNotBlank() && currentCategoryToEdit != null) {
+                            currentCategoryToEdit!!.title = categoryNameInput.trim()
+                            reloadKey++
+                            val db = FirebaseFirestore.getInstance()
+                            db.collection("categories").document(currentCategoryToEdit!!.id)
+                                .update("title", categoryNameInput.trim())
+
+                            categoryNameInput = ""
+                            showEditDialog = false
+                            currentCategoryToEdit = null
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryCTA)
+                ) {
+                    Text("Cập nhật", color = OnPrimary)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showEditDialog = false }) {
+                    Text("Hủy")
+                }
+            }
+        )
+    }
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -101,7 +147,7 @@ fun CategoryManagementScreen(onBack: () -> Unit) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Header matching Figma screenshot
+        // Header
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -117,32 +163,35 @@ fun CategoryManagementScreen(onBack: () -> Unit) {
                     Text(text = "←", fontSize = 16.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold)
                 }
                 Column {
-                    Text(text = "QUẢN LÝ DANH MỤC", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MutedText)
-                    Text(text = "Danh mục sản phẩm", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+                    Text(text = "QUẢN LÝ DANH MỤC", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MutedText, maxLines = 1, softWrap = false)
+                    Text(text = "Danh mục sản phẩm", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
 
-        // Add Category Button matching user request
+        // Add Category Button
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = "Danh sách danh mục (${categoryList.size})", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+                Text(text = "Danh sách danh mục (${categoryList.size})", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Button(
-                    onClick = { showAddDialog = true },
+                    onClick = {
+                        categoryNameInput = ""
+                        showAddDialog = true
+                    },
                     colors = ButtonDefaults.buttonColors(containerColor = PrimaryCTA),
                     shape = RoundedCornerShape(8.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                 ) {
-                    Text(text = "+ Thêm danh mục mới", fontSize = 11.sp, color = OnPrimary, fontWeight = FontWeight.Bold)
+                    Text(text = "+ Thêm danh mục mới", fontSize = 11.sp, color = OnPrimary, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                 }
             }
         }
 
-        // Category Cards matching Figma screenshot
+        // Category Cards with stacked layout to prevent text truncation
         items(categoryList, key = { it.id }) { category ->
             val isActive = category.status == "Đang sử dụng"
 
@@ -152,64 +201,82 @@ fun CategoryManagementScreen(onBack: () -> Unit) {
                 colors = CardDefaults.cardColors(containerColor = CardSurface),
                 border = BorderStroke(1.dp, BorderDivider)
             ) {
-                Row(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(50.dp)
-                            .clip(CircleShape)
-                            .background(SecondarySoft),
-                        contentAlignment = Alignment.Center
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text(text = category.iconEmoji, fontSize = 22.sp)
-                    }
-
-                    Spacer(modifier = Modifier.width(14.dp))
-
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(text = category.title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = if (isActive) "Đang sử dụng • ${category.productCount} sản phẩm" else "Ngừng sử dụng • ${category.productCount} sản phẩm",
-                            fontSize = 12.sp,
-                            color = if (isActive) SecondaryText else MutedText
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Button(
-                            onClick = { },
-                            colors = ButtonDefaults.buttonColors(containerColor = SecondarySurface),
-                            shape = RoundedCornerShape(8.dp),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .background(SecondarySoft),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Text(text = "Sửa", fontSize = 12.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold)
+                            Text(text = category.iconEmoji, fontSize = 20.sp)
                         }
 
-                        Button(
-                            onClick = {
-                                category.status = if (isActive) "Ngừng sử dụng" else "Đang sử dụng"
-                                reloadKey++
-                                val db = FirebaseFirestore.getInstance()
-                                db.collection("categories").document(category.id)
-                                    .update("status", category.status)
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = if (isActive) WarningBg else SuccessBg),
-                            shape = RoundedCornerShape(8.dp),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                        ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(text = category.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = if (isActive) "Ngừng dùng" else "Kích hoạt",
+                                text = if (isActive) "Đang sử dụng • ${category.productCount} sản phẩm" else "Ngừng sử dụng • ${category.productCount} sản phẩm",
                                 fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (isActive) WarningText else SuccessText
+                                color = if (isActive) SecondaryText else MutedText,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
                             )
+                        }
+                    }
+
+                    HorizontalDivider(color = BorderDivider, thickness = 0.5.dp)
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Button(
+                                onClick = {
+                                    currentCategoryToEdit = category
+                                    categoryNameInput = category.title
+                                    showEditDialog = true
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = SecondarySurface),
+                                shape = RoundedCornerShape(8.dp),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                            ) {
+                                Text(text = "Sửa", fontSize = 11.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                            }
+
+                            Button(
+                                onClick = {
+                                    category.status = if (isActive) "Ngừng sử dụng" else "Đang sử dụng"
+                                    reloadKey++
+                                    val db = FirebaseFirestore.getInstance()
+                                    db.collection("categories").document(category.id)
+                                        .update("status", category.status)
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = if (isActive) WarningBg else SuccessBg),
+                                shape = RoundedCornerShape(8.dp),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                            ) {
+                                Text(
+                                    text = if (isActive) "Ngừng dùng" else "Kích hoạt",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (isActive) WarningText else SuccessText,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
                         }
                     }
                 }

@@ -35,7 +35,7 @@ data class OrderItem(
 
 data class CategoryItem(
     val id: String,
-    val title: String,
+    var title: String,
     val iconEmoji: String,
     var status: String = "Đang sử dụng",
     val productCount: Int = 48
@@ -43,14 +43,14 @@ data class CategoryItem(
 
 data class BrandItem(
     val maThuongHieu: String,
-    val tenThuongHieu: String,
-    val quocGia: String,
+    var tenThuongHieu: String,
+    var quocGia: String,
     val danhGia: Double,
     val nguoiTheoDoi: String,
     val thongTinUuDai: String,
     val soLuongSanPham: String,
     val logoText: String,
-    val moTaThuongHieu: String,
+    var moTaThuongHieu: String,
     var status: String = "Đang hợp tác"
 )
 

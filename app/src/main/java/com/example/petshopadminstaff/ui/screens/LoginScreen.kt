@@ -138,20 +138,9 @@ fun LoginScreen(onLoginSuccess: (String) -> Unit) {
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Password Input
+                // Password Input (Removed forgot password text link)
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(text = "Mật khẩu", fontSize = 12.sp, color = SecondaryText, fontWeight = FontWeight.Medium)
-                        Text(
-                            text = "Quên mật khẩu?",
-                            fontSize = 12.sp,
-                            color = PrimaryCTA,
-                            modifier = Modifier.clickable { }
-                        )
-                    }
+                    Text(text = "Mật khẩu", fontSize = 12.sp, color = SecondaryText, fontWeight = FontWeight.Medium)
                     Spacer(modifier = Modifier.height(6.dp))
                     OutlinedTextField(
                         value = password,

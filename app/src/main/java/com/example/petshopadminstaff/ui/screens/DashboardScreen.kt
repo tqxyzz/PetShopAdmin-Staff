@@ -14,12 +14,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.petshopadminstaff.data.OrderItem
 import com.example.petshopadminstaff.data.PetShopRepository
 import com.example.petshopadminstaff.ui.theme.*
 import com.google.firebase.firestore.FirebaseFirestore
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun DashboardScreen(
@@ -52,7 +56,11 @@ fun DashboardScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
                         Box(
                             modifier = Modifier
                                 .size(44.dp)
@@ -62,35 +70,27 @@ fun DashboardScreen(
                         ) {
                             Text(text = "🛡️", fontSize = 20.sp)
                         }
-                        Column {
-                            Text(text = "QUẢN LÝ • AVOCADO", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MutedText)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(text = "QUẢN LÝ • AVOCADO", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MutedText, maxLines = 1, softWrap = false)
                             Text(
                                 text = "Bảng điều khiển",
-                                fontSize = 20.sp,
+                                fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = PrimaryText
+                                color = PrimaryText,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
-                            onClick = { },
-                            colors = ButtonDefaults.buttonColors(containerColor = CardSurface),
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, BorderDivider),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
-                        ) {
-                            Text(text = "🏪", fontSize = 14.sp)
-                        }
-                        Button(
-                            onClick = onLogout,
-                            colors = ButtonDefaults.buttonColors(containerColor = CardSurface),
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, BorderDivider),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
-                        ) {
-                            Text(text = "🚪 Đăng xuất", fontSize = 11.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold)
-                        }
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Button(
+                        onClick = onLogout,
+                        colors = ButtonDefaults.buttonColors(containerColor = CardSurface),
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, BorderDivider),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                    ) {
+                        Text(text = "Đăng xuất", fontSize = 12.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                     }
                 }
             }
@@ -120,7 +120,7 @@ fun DashboardScreen(
                                 shape = RoundedCornerShape(10.dp),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                             ) {
-                                Text(text = "Xem báo cáo", fontSize = 12.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold)
+                                Text(text = "Xem báo cáo", fontSize = 12.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                             }
                         }
 
@@ -183,7 +183,7 @@ fun DashboardScreen(
                             icon = "🏷️",
                             title = "Khuyến mãi & Mã",
                             subtitle = "Chương trình & Voucher",
-                            onClick = onNavigateToPromotions
+                            onClick = { onNavigateToSupport("Khuyến mãi") }
                         )
                     }
                 }
@@ -225,6 +225,11 @@ fun DashboardScreen(
         val pendingOrdersCount = PetShopRepository.orders.count { it.trangThaiDonHang.contains("Chờ xác nhận", true) || it.trangThaiDonHang.contains("Chờ duyệt", true) }
         val supportCount = PetShopRepository.supportRequests.size
 
+        val currentDateStr = remember {
+            val sdf = SimpleDateFormat("dd/MM", Locale.getDefault())
+            sdf.format(Date())
+        }
+
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -250,12 +255,14 @@ fun DashboardScreen(
                             Text(text = "🐾", fontSize = 20.sp)
                         }
                         Column {
-                            Text(text = "AVOCADO PETSHOP", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MutedText)
+                            Text(text = "AVOCADO PETSHOP", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MutedText, maxLines = 1, softWrap = false)
                             Text(
                                 text = "Tổng quan ca trực",
                                 fontSize = 20.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = PrimaryText
+                                color = PrimaryText,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -265,9 +272,9 @@ fun DashboardScreen(
                             colors = ButtonDefaults.buttonColors(containerColor = CardSurface),
                             shape = RoundedCornerShape(12.dp),
                             border = BorderStroke(1.dp, BorderDivider),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                         ) {
-                            Text(text = "🚪 Đăng xuất", fontSize = 11.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold)
+                            Text(text = "Đăng xuất", fontSize = 11.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                         }
                     }
                 }
@@ -311,7 +318,7 @@ fun DashboardScreen(
                                     .background(SuccessBg)
                                     .padding(horizontal = 10.dp, vertical = 4.dp)
                             ) {
-                                Text(text = "Đang trực", fontSize = 11.sp, color = SuccessText, fontWeight = FontWeight.Bold)
+                                Text(text = "Đang trực", fontSize = 11.sp, color = SuccessText, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                             }
                         }
 
@@ -328,19 +335,19 @@ fun DashboardScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(text = "🕒", fontSize = 14.sp)
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text(text = "14:00 – 22:00", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = PrimaryText)
+                                Text(text = "14:00 – 22:00", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = PrimaryText, maxLines = 1, softWrap = false)
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(text = "⏱️", fontSize = 14.sp)
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text(text = "Còn 5h 40m", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = WarningText)
+                                Text(text = "Còn 5h 40m", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = WarningText, maxLines = 1, softWrap = false)
                             }
                         }
                     }
                 }
             }
 
-            // Workload Section Header & Cards matching Staff Figma
+            // Workload Section Header & Cards matching Staff Figma with dynamic date
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -353,7 +360,7 @@ fun DashboardScreen(
                         fontWeight = FontWeight.Bold,
                         color = PrimaryText
                     )
-                    Text(text = "Hôm nay, 02/12", fontSize = 12.sp, color = MutedText, fontWeight = FontWeight.Medium)
+                    Text(text = "Hôm nay, $currentDateStr", fontSize = 12.sp, color = MutedText, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
                 }
             }
 
@@ -396,12 +403,14 @@ fun DashboardScreen(
                         fontSize = 13.sp,
                         color = PrimaryCTA,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.clickable { onNavigateToOrders() }
+                        modifier = Modifier.clickable { onNavigateToOrders() },
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
 
-            // Orders List preview matching Staff Figma
+            // Orders List preview matching Staff Figma with dynamic date from Firebase
             items(recentOrders) { order ->
                 val isPending = order.trangThaiDonHang.contains("Chờ xác nhận", true) || order.trangThaiDonHang.contains("Chờ duyệt", true)
 
@@ -417,7 +426,16 @@ fun DashboardScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(text = order.maDonHang, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+                            Text(
+                                text = order.maDonHang,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = PrimaryText,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Box(
                                     modifier = Modifier
@@ -429,15 +447,23 @@ fun DashboardScreen(
                                         text = if (isPending) "Chờ xác nhận" else order.trangThaiDonHang,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (isPending) WarningText else SecondarySoftText
+                                        color = if (isPending) WarningText else SecondarySoftText,
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                 }
-                                Text(text = "5 phút trước", fontSize = 12.sp, color = MutedText)
+                                Text(
+                                    text = order.ngayDatHang,
+                                    fontSize = 11.sp,
+                                    color = MutedText,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
                             }
                         }
 
-                        Text(text = "${order.tenNguoiNhan} • ${order.itemsSummary}", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = SecondaryText)
-                        Text(text = "Giao hỏa tốc • ${order.diaChiGiaoHang}", fontSize = 12.sp, color = MutedText, maxLines = 1)
+                        Text(text = "${order.tenNguoiNhan} • ${order.itemsSummary}", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = SecondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(text = "Giao hỏa tốc • ${order.diaChiGiaoHang}", fontSize = 12.sp, color = MutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
 
                         HorizontalDivider(color = BorderDivider, thickness = 0.5.dp)
 
@@ -452,9 +478,9 @@ fun DashboardScreen(
                                     onClick = { onViewOrderDetail(order) },
                                     colors = ButtonDefaults.buttonColors(containerColor = SecondarySurface),
                                     shape = RoundedCornerShape(10.dp),
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                                 ) {
-                                    Text(text = "Xem chi tiết", fontSize = 12.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold)
+                                    Text(text = "Xem chi tiết", fontSize = 11.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                                 }
                                 if (isPending) {
                                     Button(
@@ -466,9 +492,9 @@ fun DashboardScreen(
                                         },
                                         colors = ButtonDefaults.buttonColors(containerColor = PrimaryCTA),
                                         shape = RoundedCornerShape(10.dp),
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                                     ) {
-                                        Text(text = "Xác nhận đơn", fontSize = 12.sp, color = OnPrimary, fontWeight = FontWeight.Bold)
+                                        Text(text = "Xác nhận đơn", fontSize = 11.sp, color = OnPrimary, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                                     }
                                 }
                             }
@@ -530,8 +556,8 @@ fun ManagerGridCard(
             ) {
                 Text(text = icon, fontSize = 20.sp)
             }
-            Text(text = title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
-            Text(text = subtitle, fontSize = 11.sp, color = MutedText, lineHeight = 15.sp)
+            Text(text = title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(text = subtitle, fontSize = 11.sp, color = MutedText, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 15.sp)
         }
     }
 }
@@ -568,9 +594,9 @@ fun ManagerActionRowCard(
                 Text(text = icon, fontSize = 18.sp)
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+                Text(text = title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Spacer(modifier = Modifier.height(2.dp))
-                Text(text = subtitle, fontSize = 12.sp, color = MutedText)
+                Text(text = subtitle, fontSize = 12.sp, color = MutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Text(text = "›", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = MutedText)
         }
@@ -606,10 +632,10 @@ fun WorkloadCard(
                         .background(color)
                         .padding(horizontal = 8.dp, vertical = 2.dp)
                 ) {
-                    Text(text = badge, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = textColor)
+                    Text(text = badge, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = textColor, maxLines = 1, softWrap = false)
                 }
             }
-            Text(text = title, fontSize = 13.sp, color = SecondaryText, fontWeight = FontWeight.Medium)
+            Text(text = title, fontSize = 13.sp, color = SecondaryText, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -643,7 +669,7 @@ fun QuickAccessButton(
             ) {
                 Text(text = icon, fontSize = 18.sp)
             }
-            Text(text = title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+            Text(text = title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
