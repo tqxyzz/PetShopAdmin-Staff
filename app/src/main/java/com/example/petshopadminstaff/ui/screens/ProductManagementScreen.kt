@@ -37,13 +37,14 @@ fun ProductManagementScreen(isStaff: Boolean = false, onLogout: () -> Unit) {
     var searchQuery by remember { mutableStateOf("") }
     var currentScreen by remember { mutableStateOf("list") } // "list", "add", "edit"
     var selectedProductToEdit by remember { mutableStateOf<ProductItem?>(null) }
-    
+    var reloadKey by remember { mutableStateOf(0) }
+
     // Filter criteria states
     var selectedCategory by remember { mutableStateOf("Tất cả") }
     var selectedBrand by remember { mutableStateOf("Tất cả") }
     var selectedPetType by remember { mutableStateOf("Tất cả") }
 
-    val products = PetShopRepository.products
+    val products = remember(reloadKey, PetShopRepository.products.size) { PetShopRepository.products }
     val categories = listOf("Tất cả") + PetShopRepository.categories.map { it.title }
     val brands = listOf("Tất cả", "ROYAL CANIN", "WHISKAS", "SMARTHEART", "ORGO", "AVOCADO CRAFT")
     val petTypes = listOf("Tất cả", "dog", "cat")
@@ -223,7 +224,7 @@ fun ProductManagementScreen(isStaff: Boolean = false, onLogout: () -> Unit) {
                 }
 
                 // Products List Items
-                items(filteredProducts) { product ->
+                items(filteredProducts, key = { it.id }) { product ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp),
@@ -310,6 +311,7 @@ fun ProductManagementScreen(isStaff: Boolean = false, onLogout: () -> Unit) {
                                         Button(
                                             onClick = {
                                                 PetShopRepository.products.remove(product)
+                                                reloadKey++
                                                 FirebaseFirestore.getInstance().collection("products").document(product.id).delete()
                                             },
                                             colors = ButtonDefaults.buttonColors(containerColor = DangerBg),
@@ -767,7 +769,7 @@ fun AddEditProductScreen(isEditing: Boolean, productToEdit: ProductItem?, onBack
                                         // Update local repository immediately
                                         val existingIndex = PetShopRepository.products.indexOfFirst { it.id == sku }
                                         if (existingIndex >= 0) {
-                                            PetShopRepository.products[existingIndex] = newProduct
+                                          PetShopRepository.products[existingIndex] = newProduct
                                         } else {
                                             PetShopRepository.products.add(newProduct)
                                         }

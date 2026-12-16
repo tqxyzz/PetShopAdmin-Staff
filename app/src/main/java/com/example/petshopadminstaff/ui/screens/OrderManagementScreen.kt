@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -66,7 +67,7 @@ fun OrderManagementScreen(onLogout: () -> Unit, initialOrderToDetail: OrderItem?
         OrderDetailScreen(
             order = selectedOrderForDetail!!,
             onBack = { selectedOrderForDetail = null },
-            onStatusUpdated = { newStatus ->
+            onStatusUpdated = { newStatus: String ->
                 selectedOrderForDetail?.trangThaiDonHang = newStatus
             }
         )
@@ -93,7 +94,7 @@ fun OrderManagementScreen(onLogout: () -> Unit, initialOrderToDetail: OrderItem?
                     shape = RoundedCornerShape(10.dp),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                 ) {
-                    Text(text = "Đăng xuất", fontSize = 12.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold)
+                    Text(text = "Đăng xuất", fontSize = 12.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                 }
             }
 
@@ -134,7 +135,9 @@ fun OrderManagementScreen(onLogout: () -> Unit, initialOrderToDetail: OrderItem?
                             text = tab,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (isSelected) OnPrimary else SecondaryText
+                            color = if (isSelected) OnPrimary else SecondaryText,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
@@ -142,7 +145,7 @@ fun OrderManagementScreen(onLogout: () -> Unit, initialOrderToDetail: OrderItem?
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Orders List matching Figma screenshot
+            // Orders List matching Figma screenshot with overflow prevention
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -163,7 +166,16 @@ fun OrderManagementScreen(onLogout: () -> Unit, initialOrderToDetail: OrderItem?
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(text = order.maDonHang, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+                                Text(
+                                    text = order.maDonHang,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = PrimaryText,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Box(
                                         modifier = Modifier
@@ -185,15 +197,23 @@ fun OrderManagementScreen(onLogout: () -> Unit, initialOrderToDetail: OrderItem?
                                                 isPending -> WarningText
                                                 isPreparing -> SecondarySoftText
                                                 else -> SuccessText
-                                            }
+                                            },
+                                            maxLines = 1,
+                                            softWrap = false
                                         )
                                     }
-                                    Text(text = "14:25 • 02/12", fontSize = 12.sp, color = MutedText)
+                                    Text(
+                                        text = order.ngayDatHang,
+                                        fontSize = 11.sp,
+                                        color = MutedText,
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
                                 }
                             }
 
-                            Text(text = "${order.tenNguoiNhan} • ${order.sdtNguoiNhan}", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = SecondaryText)
-                            Text(text = "${order.itemsSummary} • Giao hỏa tốc", fontSize = 12.sp, color = MutedText)
+                            Text(text = "${order.tenNguoiNhan} • ${order.sdtNguoiNhan}", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = SecondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(text = "${order.itemsSummary} • Giao hỏa tốc", fontSize = 12.sp, color = MutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
 
                             Spacer(modifier = Modifier.height(4.dp))
                             HorizontalDivider(color = BorderDivider, thickness = 0.5.dp)
@@ -212,9 +232,9 @@ fun OrderManagementScreen(onLogout: () -> Unit, initialOrderToDetail: OrderItem?
                                             onClick = { selectedOrderForDetail = order },
                                             colors = ButtonDefaults.buttonColors(containerColor = SecondarySurface),
                                             shape = RoundedCornerShape(10.dp),
-                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                                         ) {
-                                            Text(text = "Chi tiết", fontSize = 12.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold)
+                                            Text(text = "Chi tiết", fontSize = 11.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                                         }
                                         Button(
                                             onClick = {
@@ -224,9 +244,9 @@ fun OrderManagementScreen(onLogout: () -> Unit, initialOrderToDetail: OrderItem?
                                             },
                                             colors = ButtonDefaults.buttonColors(containerColor = PrimaryCTA),
                                             shape = RoundedCornerShape(10.dp),
-                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                                         ) {
-                                            Text(text = "Xác nhận đơn", fontSize = 12.sp, color = OnPrimary, fontWeight = FontWeight.Bold)
+                                            Text(text = "Xác nhận đơn", fontSize = 11.sp, color = OnPrimary, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                                         }
                                     }
                                 } else {
@@ -235,17 +255,17 @@ fun OrderManagementScreen(onLogout: () -> Unit, initialOrderToDetail: OrderItem?
                                             onClick = { selectedOrderForDetail = order },
                                             colors = ButtonDefaults.buttonColors(containerColor = SecondarySurface),
                                             shape = RoundedCornerShape(10.dp),
-                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                                         ) {
-                                            Text(text = "Chi tiết", fontSize = 12.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold)
+                                            Text(text = "Chi tiết", fontSize = 11.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                                         }
                                         Button(
                                             onClick = { selectedOrderForDetail = order },
                                             colors = ButtonDefaults.buttonColors(containerColor = SecondarySurface),
                                             shape = RoundedCornerShape(10.dp),
-                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                                         ) {
-                                            Text(text = "Cập nhật trạng thái", fontSize = 12.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold)
+                                            Text(text = "Cập nhật", fontSize = 11.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                                         }
                                     }
                                 }
@@ -339,11 +359,11 @@ fun OrderDetailScreen(order: OrderItem, onBack: () -> Unit, onStatusUpdated: (St
                         shape = RoundedCornerShape(10.dp),
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                     ) {
-                        Text(text = "← Quay lại", fontSize = 12.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold)
+                        Text(text = "← Quay lại", fontSize = 12.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                     }
-                    Column {
-                        Text(text = "CHI TIẾT ĐƠN HÀNG", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MutedText)
-                        Text(text = order.maDonHang, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = PrimaryText, maxLines = 1)
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(text = "CHI TIẾT ĐƠN HÀNG", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MutedText, maxLines = 1, softWrap = false)
+                        Text(text = order.maDonHang, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 Spacer(modifier = Modifier.width(8.dp))
@@ -358,7 +378,8 @@ fun OrderDetailScreen(order: OrderItem, onBack: () -> Unit, onStatusUpdated: (St
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = if (isPending) WarningText else SuccessText,
-                        maxLines = 1
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -406,7 +427,7 @@ fun OrderDetailScreen(order: OrderItem, onBack: () -> Unit, onStatusUpdated: (St
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(text = "Sản phẩm (${orderItemsList.size})", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
-                Text(text = "Đặt lúc ${order.ngayDatHang}", fontSize = 12.sp, color = MutedText)
+                Text(text = "Đặt lúc ${order.ngayDatHang}", fontSize = 12.sp, color = MutedText, maxLines = 1, softWrap = false)
             }
         }
 
