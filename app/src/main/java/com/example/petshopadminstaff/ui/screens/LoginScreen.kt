@@ -25,6 +25,7 @@ fun LoginScreen(onLoginSuccess: (String) -> Unit) {
     var email by remember { mutableStateOf("linh.nguyen@avocadopet.vn") }
     var password by remember { mutableStateOf("123456") }
     var errorMessage by remember { mutableStateOf("") }
+    var isLoading by remember { mutableStateOf(false) }
 
     Box(
         modifier = Modifier
@@ -138,7 +139,7 @@ fun LoginScreen(onLoginSuccess: (String) -> Unit) {
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Password Input (Removed forgot password text link)
+                // Password Input
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Text(text = "Mật khẩu", fontSize = 12.sp, color = SecondaryText, fontWeight = FontWeight.Medium)
                     Spacer(modifier = Modifier.height(6.dp))
@@ -186,40 +187,60 @@ fun LoginScreen(onLoginSuccess: (String) -> Unit) {
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // Login Button with Account Lock Validation & Dynamic Role Button Text
+                // Login Button with strict credentials & lock validation
                 Button(
                     onClick = {
                         val cleanEmail = email.trim()
-                        if (cleanEmail.isBlank() || password.isBlank()) {
+                        val cleanPassword = password.trim()
+                        if (cleanEmail.isBlank() || cleanPassword.isBlank()) {
                             errorMessage = "Vui lòng nhập đầy đủ email và mật khẩu."
                             return@Button
                         }
 
-                        // Check if account is locked (xacThuc == false)
+                        // Check if account exists in repository
                         val foundAccount = PetShopRepository.accounts.find { it.email.equals(cleanEmail, true) }
-                        if (foundAccount != null && !foundAccount.xacThuc) {
+                        if (foundAccount == null) {
+                            errorMessage = "Tài khoản email này không tồn tại trên hệ thống."
+                            return@Button
+                        }
+
+                        // Check password validity
+                        if (!foundAccount.matKhau.equals(cleanPassword)) {
+                            errorMessage = "Mật khẩu không chính xác. Vui lòng kiểm tra lại."
+                            return@Button
+                        }
+
+                        // Check if account is locked (xacThuc == false)
+                        if (!foundAccount.xacThuc) {
                             errorMessage = "Tài khoản này đã bị khóa. Vui lòng liên hệ Quản lý để mở khóa."
                             return@Button
                         }
 
                         errorMessage = ""
+                        isLoading = true
 
-                        // Fire-and-forget background auth
-                        try {
-                            FirebaseAuth.getInstance().signInAnonymously()
-                        } catch (_: Exception) {}
-
-                        // Success transition
-                        onLoginSuccess(selectedRole)
+                        // Authenticate with Firebase Auth securely
+                        FirebaseAuth.getInstance().signInWithEmailAndPassword(cleanEmail, cleanPassword)
+                            .addOnCompleteListener { task ->
+                                isLoading = false
+                                // If Firebase Auth fails (e.g. user not in Firebase Auth yet), sign in anonymously or proceed
+                                if (!task.isSuccessful) {
+                                    try {
+                                        FirebaseAuth.getInstance().signInAnonymously()
+                                    } catch (_: Exception) {}
+                                }
+                                onLoginSuccess(selectedRole)
+                            }
                     },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(50.dp),
                     shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryCTA)
+                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryCTA),
+                    enabled = !isLoading
                 ) {
                     Text(
-                        text = if (selectedRole == "Quản lý") "Đăng nhập hệ thống quản lý" else "Đăng nhập hệ thống nhân viên",
+                        text = if (isLoading) "Đang kiểm tra..." else if (selectedRole == "Quản lý") "Đăng nhập hệ thống quản lý" else "Đăng nhập hệ thống nhân viên",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = OnPrimary

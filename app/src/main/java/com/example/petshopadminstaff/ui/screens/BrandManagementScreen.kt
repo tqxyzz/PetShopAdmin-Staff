@@ -31,7 +31,7 @@ fun BrandManagementScreen(onBack: () -> Unit) {
     var brandDescInput by remember { mutableStateOf("") }
     var reloadKey by remember { mutableStateOf(0) }
 
-    val brandList = remember(reloadKey, PetShopRepository.brands.size) {
+    val brandList = remember(reloadKey, PetShopRepository.brands.size, PetShopRepository.products.size) {
         PetShopRepository.brands
     }
 
@@ -75,7 +75,7 @@ fun BrandManagementScreen(onBack: () -> Unit) {
                                 danhGia = 5.0,
                                 nguoiTheoDoi = "10k",
                                 thongTinUuDai = "Voucher ưu đãi đối tác",
-                                soLuongSanPham = "32 SP",
+                                soLuongSanPham = "12 SP",
                                 logoText = initials,
                                 moTaThuongHieu = if (brandDescInput.isNotBlank()) brandDescInput.trim() else "Thương hiệu đối tác chính hãng",
                                 status = "Đang hợp tác"
@@ -231,9 +231,14 @@ fun BrandManagementScreen(onBack: () -> Unit) {
             }
         }
 
-        // Brand Cards with stacked layout to prevent text truncation
+        // Brand Cards with dynamic product count calculation
         items(brandList, key = { it.maThuongHieu }) { brand ->
             val isActive = brand.status == "Đang hợp tác"
+
+            // Calculate actual product count dynamically from PetShopRepository.products
+            val actualCount = PetShopRepository.products.count {
+                it.brand.equals(brand.tenThuongHieu, true)
+            }.let { if (it > 0) "$it SP" else brand.soLuongSanPham }
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -271,7 +276,7 @@ fun BrandManagementScreen(onBack: () -> Unit) {
                             Text(text = brand.tenThuongHieu, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = if (isActive) "${brand.quocGia} • Đang hợp tác (${brand.soLuongSanPham})" else "${brand.quocGia} • Ngừng sử dụng",
+                                text = if (isActive) "${brand.quocGia} • Đang hợp tác ($actualCount)" else "${brand.quocGia} • Ngừng sử dụng",
                                 fontSize = 11.sp,
                                 color = if (isActive) SecondaryText else MutedText,
                                 maxLines = 2,

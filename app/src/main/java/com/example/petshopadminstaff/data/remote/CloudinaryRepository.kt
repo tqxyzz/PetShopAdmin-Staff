@@ -13,23 +13,18 @@ import org.json.JSONObject
 import java.io.IOException
 
 class CloudinaryRepository {
-
     private val client = OkHttpClient()
-
     private val cloudName = "gigof2iq"
     private val uploadPreset = "avocado_products"
-
     suspend fun uploadImage(
         context: Context,
         imageUri: Uri
     ): String = withContext(Dispatchers.IO) {
-
         // 1. Đọc ảnh từ điện thoại
         val imageBytes = context.contentResolver
             .openInputStream(imageUri)
             ?.use { it.readBytes() }
             ?: throw IOException("Không đọc được ảnh")
-
         // 2. Đóng gói ảnh
         val requestBody = MultipartBody.Builder()
             .setType(MultipartBody.FORM)
@@ -45,7 +40,6 @@ class CloudinaryRepository {
                 uploadPreset
             )
             .build()
-
         // 3. Gửi ảnh lên Cloudinary
         val request = Request.Builder()
             .url(
@@ -54,16 +48,12 @@ class CloudinaryRepository {
             )
             .post(requestBody)
             .build()
-
         // 4. Nhận kết quả
         client.newCall(request).execute().use { response ->
-
             val result = response.body?.string().orEmpty()
-
             if (!response.isSuccessful) {
                 throw IOException("Upload thất bại: $result")
             }
-
             // 5. Lấy URL ảnh
             JSONObject(result).getString("secure_url")
         }

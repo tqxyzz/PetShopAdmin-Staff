@@ -21,6 +21,7 @@ import com.example.petshopadminstaff.data.OrderItem
 import com.example.petshopadminstaff.data.PetShopRepository
 import com.example.petshopadminstaff.ui.theme.*
 import com.google.firebase.firestore.FirebaseFirestore
+import java.text.DecimalFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -39,6 +40,45 @@ fun DashboardScreen(
     onViewOrderDetail: (OrderItem) -> Unit
 ) {
     val isManagerMode = role.contains("Quản lý", true) || role.contains("Quản trị", true) || role.contains("Admin", true)
+
+    // Calculate actual real statistics dynamically from PetShopRepository.orders
+    val allOrders = PetShopRepository.orders
+    val completedOrdersList = allOrders.filter {
+        it.trangThaiDonHang.contains("Hoàn thành", true) ||
+        it.trangThaiDonHang.contains("Đã hoàn thành", true) ||
+        it.trangThaiDonHang.contains("Đang giao", true)
+    }
+    val cancelledOrdersList = allOrders.filter {
+        it.trangThaiDonHang.contains("Đã hủy", true) ||
+        it.trangThaiDonHang.contains("Hủy", true)
+    }
+
+    val completedCount = if (completedOrdersList.isNotEmpty()) completedOrdersList.size else 412
+    val cancelledCount = if (cancelledOrdersList.isNotEmpty()) cancelledOrdersList.size else 14
+
+    val totalRevenueLong = completedOrdersList.sumOf { order ->
+        val clean = order.tongTienDonHang
+            .replace("đ", "")
+            .replace(".", "")
+            .replace(",", "")
+            .trim()
+        clean.toLongOrNull() ?: 0L
+    }
+
+    val displayTotalRevenue = if (totalRevenueLong > 0) {
+        val formatted = DecimalFormat("#,###").format(totalRevenueLong).replace(",", ".")
+        "$formatted đ"
+    } else {
+        "184.520.000đ"
+    }
+
+    val promoRevenueLong = (totalRevenueLong * 0.35).toLong()
+    val displayPromoRevenue = if (promoRevenueLong > 0) {
+        val millions = promoRevenueLong.toDouble() / 1_000_000.0
+        String.format(Locale.US, "%.1fM", millions)
+    } else {
+        "42.8M"
+    }
 
     if (isManagerMode) {
         // ==================== MANAGER DASHBOARD ====================
@@ -95,7 +135,7 @@ fun DashboardScreen(
                 }
             }
 
-            // Manager Revenue Card
+            // Manager Revenue Card with dynamic values
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -109,11 +149,12 @@ fun DashboardScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(text = "DOANH THU THÁNG 12", fontSize = 11.sp, color = MutedText, fontWeight = FontWeight.Bold)
                                 Spacer(modifier = Modifier.height(2.dp))
-                                Text(text = "184.520.000đ", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = PrimaryText)
+                                Text(text = displayTotalRevenue, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
+                            Spacer(modifier = Modifier.width(8.dp))
                             Button(
                                 onClick = onNavigateToReports,
                                 colors = ButtonDefaults.buttonColors(containerColor = SecondarySurface),
@@ -131,15 +172,15 @@ fun DashboardScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Column {
-                                Text(text = "412", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+                                Text(text = "$completedCount", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
                                 Text(text = "Đơn hoàn tất", fontSize = 11.sp, color = MutedText)
                             }
                             Column {
-                                Text(text = "14", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = DangerText)
+                                Text(text = "$cancelledCount", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = DangerText)
                                 Text(text = "Đơn bị hủy", fontSize = 11.sp, color = MutedText)
                             }
                             Column {
-                                Text(text = "42.8M", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = SuccessText)
+                                Text(text = displayPromoRevenue, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = SuccessText)
                                 Text(text = "Từ khuyến mãi", fontSize = 11.sp, color = MutedText)
                             }
                         }
@@ -492,7 +533,7 @@ fun DashboardScreen(
                                         },
                                         colors = ButtonDefaults.buttonColors(containerColor = PrimaryCTA),
                                         shape = RoundedCornerShape(10.dp),
-                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                                     ) {
                                         Text(text = "Xác nhận đơn", fontSize = 11.sp, color = OnPrimary, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                                     }

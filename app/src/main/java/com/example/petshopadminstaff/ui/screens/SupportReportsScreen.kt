@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -21,8 +22,12 @@ import com.example.petshopadminstaff.data.AccountItem
 import com.example.petshopadminstaff.data.PetShopRepository
 import com.example.petshopadminstaff.data.PromotionItem
 import com.example.petshopadminstaff.ui.theme.*
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import java.text.DecimalFormat
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun SupportReportsScreen(initialSection: String = "Khuyến mãi", isStaffOnly: Boolean = false, onLogout: () -> Unit) {
@@ -42,7 +47,7 @@ fun SupportReportsScreen(initialSection: String = "Khuyến mãi", isStaffOnly: 
         ) {
             Column {
                 Text(text = if (isStaffOnly) "NHÂN VIÊN • AVOCADO" else "QUẢN TRỊ • AVOCADO", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MutedText, maxLines = 1, softWrap = false)
-                Text(text = if (isStaffOnly) "Yêu cầu hỗ trợ" else "Quản trị hệ thống", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(text = if (isStaffOnly) "Hỗ trợ khách hàng" else "Quản trị hệ thống", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Button(
                 onClick = onLogout,
@@ -88,67 +93,306 @@ fun SupportReportsScreen(initialSection: String = "Khuyến mãi", isStaffOnly: 
         }
 
         when (selectedSection) {
-            "Hỗ trợ" -> SupportSection()
+            "Hỗ trợ" -> SupportSection(isStaffOnly = isStaffOnly)
             "Nhân viên" -> if (!isStaffOnly) StaffSection()
             "Cửa hàng" -> if (!isStaffOnly) StoreSection()
             "Báo cáo" -> if (!isStaffOnly) ReportSection()
             "Khuyến mãi" -> if (!isStaffOnly) PromotionSection()
-            else -> PromotionSection()
+            else -> SupportSection(isStaffOnly = isStaffOnly)
         }
     }
 }
 
 @Composable
-fun SupportSection() {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item {
-            Text(text = "Danh sách yêu cầu hỗ trợ từ khách hàng", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+fun SupportSection(isStaffOnly: Boolean = false) {
+    var selectedChatDoc by remember { mutableStateOf<Map<String, Any>?>(null) }
+    var selectedChatId by remember { mutableStateOf<String?>(null) }
+    val chatList = remember { mutableStateListOf<Map<String, Any>>() }
+
+    // Real-time Firestore snapshot listener for support_chats
+    DisposableEffect(Unit) {
+        val db = FirebaseFirestore.getInstance()
+        val listener = db.collection("support_chats").addSnapshotListener { snapshot, _ ->
+            if (snapshot != null && !snapshot.isEmpty) {
+                chatList.clear()
+                for (doc in snapshot.documents) {
+                    val map = doc.data?.toMutableMap() ?: mutableMapOf()
+                    map["documentId"] = doc.id
+                    chatList.add(map)
+                }
+            }
         }
-        items(PetShopRepository.supportRequests) { req ->
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = CardSurface),
-                border = BorderStroke(1.dp, BorderDivider)
-            ) {
-                Column(modifier = Modifier.padding(14.dp)) {
-                    Row(
+        onDispose {
+            listener.remove()
+        }
+    }
+
+    if (selectedChatDoc != null && selectedChatId != null) {
+        SupportChatDetailScreen(
+            chatDocId = selectedChatId!!,
+            initialChatMap = selectedChatDoc!!,
+            isStaffOnly = isStaffOnly,
+            onBack = { selectedChatDoc = null }
+        )
+    } else {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            item {
+                Text(text = "Danh sách chat hỗ trợ từ khách hàng (${chatList.size})", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryText)
+            }
+
+            if (chatList.isEmpty()) {
+                item {
+                    Card(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        shape = RoundedCornerShape(12.dp),
+                        colors = CardDefaults.cardColors(containerColor = CardSurface)
                     ) {
-                        Text(text = req.id, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryText, maxLines = 1, softWrap = false)
-                        Box(
+                        Column(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(if (req.status == "Chờ xử lý") WarningBg else SuccessBg)
-                                .padding(horizontal = 8.dp, vertical = 2.dp)
+                                .fillMaxWidth()
+                                .padding(24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text(text = req.status, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = if (req.status == "Chờ xử lý") WarningText else SuccessText, maxLines = 1, softWrap = false)
+                            Text(text = "💬", fontSize = 32.sp)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(text = "Chưa có cuộc hội thoại hỗ trợ nào từ khách hàng.", fontSize = 13.sp, color = MutedText, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                         }
                     }
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(text = req.title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = SecondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(text = "Khách: ${req.customerName} • SĐT: ${req.phone}", fontSize = 12.sp, color = MutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(text = req.content, fontSize = 12.sp, color = SecondaryText, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                }
+            } else {
+                items(chatList, key = { it["documentId"]?.toString() ?: "" }) { chat ->
+                    val customerName = chat["customerName"]?.toString() ?: "Khách hàng"
+                    val customerEmail = chat["customerEmail"]?.toString() ?: "Chưa có email"
+                    val messages = chat["messages"] as? List<*> ?: emptyList<Any>()
+                    val lastMsgMap = messages.lastOrNull() as? Map<*, *>
+                    val lastText = lastMsgMap?.get("text")?.toString() ?: "Đã bắt đầu hội thoại"
+                    val lastTime = lastMsgMap?.get("timestamp")?.toString() ?: ""
+
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                selectedChatDoc = chat
+                                selectedChatId = chat["documentId"]?.toString()
+                            },
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(containerColor = CardSurface),
+                        border = BorderStroke(1.dp, BorderDivider)
                     ) {
-                        Text(text = req.timeAgo, fontSize = 11.sp, color = MutedText, maxLines = 1, softWrap = false)
-                        Button(
-                            onClick = { },
-                            colors = ButtonDefaults.buttonColors(containerColor = PrimaryCTA),
-                            shape = RoundedCornerShape(8.dp),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(text = "Cập nhật", fontSize = 11.sp, color = OnPrimary, maxLines = 1, softWrap = false)
+                            Box(
+                                modifier = Modifier
+                                    .size(46.dp)
+                                    .clip(CircleShape)
+                                    .background(SecondarySoft),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(text = "👤", fontSize = 22.sp)
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(text = customerName, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(text = lastTime, fontSize = 11.sp, color = MutedText, maxLines = 1, softWrap = false)
+                                }
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(text = customerEmail, fontSize = 12.sp, color = SecondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(text = "💬 $lastText", fontSize = 12.sp, color = MutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SupportChatDetailScreen(chatDocId: String, initialChatMap: Map<String, Any>, isStaffOnly: Boolean, onBack: () -> Unit) {
+    var chatData by remember { mutableStateOf(initialChatMap) }
+    var replyText by remember { mutableStateOf("") }
+    val customerName = chatData["customerName"]?.toString() ?: "Khách hàng"
+    val customerEmail = chatData["customerEmail"]?.toString() ?: ""
+
+    // Real-time listener for specific support chat document
+    DisposableEffect(chatDocId) {
+        val db = FirebaseFirestore.getInstance()
+        val listener = db.collection("support_chats").document(chatDocId)
+            .addSnapshotListener { snapshot, _ ->
+                if (snapshot != null && snapshot.exists()) {
+                    val map = snapshot.data?.toMutableMap() ?: mutableMapOf()
+                    map["documentId"] = snapshot.id
+                    chatData = map
+                }
+            }
+        onDispose {
+            listener.remove()
+        }
+    }
+
+    val messages = chatData["messages"] as? List<*> ?: emptyList<Any>()
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(GlobalBackground)
+    ) {
+        // Chat Header
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(CardSurface)
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Button(
+                onClick = onBack,
+                colors = ButtonDefaults.buttonColors(containerColor = SecondarySurface),
+                shape = RoundedCornerShape(10.dp),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+            ) {
+                Text(text = "←", fontSize = 16.sp, color = SecondarySoftText, fontWeight = FontWeight.Bold)
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = customerName, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(text = customerEmail, fontSize = 12.sp, color = MutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+
+        HorizontalDivider(color = BorderDivider)
+
+        // Messages List
+        LazyColumn(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            items(messages) { msgObj ->
+                val msgMap = msgObj as? Map<*, *> ?: return@items
+                val sender = msgMap["sender"]?.toString() ?: "user"
+                val text = msgMap["text"]?.toString() ?: ""
+                val time = msgMap["timestamp"]?.toString() ?: ""
+                val isStaffOrManager = sender == "nhân viên" || sender == "quản lý" || sender == "bot" || sender == "admin" || sender == "staff"
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = if (isStaffOrManager) Arrangement.End else Arrangement.Start
+                ) {
+                    Card(
+                        modifier = Modifier.widthIn(max = 280.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (isStaffOrManager) PrimaryCTA else CardSurface
+                        ),
+                        border = if (isStaffOrManager) null else BorderStroke(1.dp, BorderDivider)
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            if (isStaffOrManager) {
+                                val senderLabel = if (sender == "nhân viên" || sender == "quản lý") {
+                                    sender.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
+                                } else {
+                                    if (isStaffOnly) "Nhân viên" else "Quản lý"
+                                }
+                                Text(
+                                    text = senderLabel,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = OnPrimary.copy(alpha = 0.9f)
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                            }
+                            Text(
+                                text = text,
+                                fontSize = 14.sp,
+                                color = if (isStaffOrManager) OnPrimary else PrimaryText
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = time,
+                                fontSize = 10.sp,
+                                color = if (isStaffOrManager) OnPrimary.copy(alpha = 0.7f) else MutedText,
+                                modifier = Modifier.align(Alignment.End)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Reply Input Bar
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = CardSurface,
+            tonalElevation = 8.dp
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedTextField(
+                    value = replyText,
+                    onValueChange = { replyText = it },
+                    modifier = Modifier.weight(1f),
+                    placeholder = { Text("Nhập câu trả lời cho khách hàng...", fontSize = 13.sp) },
+                    shape = RoundedCornerShape(20.dp),
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = SecondarySurface,
+                        unfocusedContainerColor = SecondarySurface,
+                        disabledContainerColor = SecondarySurface,
+                        focusedBorderColor = PrimaryCTA,
+                        unfocusedBorderColor = BorderDivider
+                    )
+                )
+
+                Button(
+                    onClick = {
+                        if (replyText.isNotBlank()) {
+                            val timeStr = SimpleDateFormat("HH:mm • dd/MM", Locale.getDefault()).format(Date())
+                            val senderRole = if (isStaffOnly) "nhân viên" else "quản lý"
+                            val newMsgMap = mapOf(
+                                "id" to "msg_${System.currentTimeMillis()}",
+                                "sender" to senderRole,
+                                "text" to replyText.trim(),
+                                "timeMillis" to System.currentTimeMillis(),
+                                "timestamp" to timeStr
+                            )
+
+                            val db = FirebaseFirestore.getInstance()
+                            db.collection("support_chats").document(chatDocId)
+                                .update(
+                                    mapOf(
+                                        "messages" to FieldValue.arrayUnion(newMsgMap),
+                                        "lastUpdated" to System.currentTimeMillis()
+                                    )
+                                )
+                                .addOnSuccessListener {
+                                    replyText = ""
+                                }
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryCTA),
+                    shape = RoundedCornerShape(20.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
+                ) {
+                    Text(text = "Gửi", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = OnPrimary)
                 }
             }
         }
@@ -441,7 +685,6 @@ fun ReportSection() {
         "184.520.000đ"
     }
 
-    // Calculate actual promo / campaign revenue proportionally from successful orders
     val promo1Revenue = if (totalRevenueInt > 0) {
         val formatted = DecimalFormat("#,###").format((totalRevenueInt * 0.65).toLong()).replace(",", ".")
         "$formatted đ"

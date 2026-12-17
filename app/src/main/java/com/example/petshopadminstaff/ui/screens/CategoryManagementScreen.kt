@@ -29,7 +29,7 @@ fun CategoryManagementScreen(onBack: () -> Unit) {
     var categoryNameInput by remember { mutableStateOf("") }
     var reloadKey by remember { mutableStateOf(0) }
 
-    val categoryList = remember(reloadKey, PetShopRepository.categories.size) {
+    val categoryList = remember(reloadKey, PetShopRepository.categories.size, PetShopRepository.products.size) {
         PetShopRepository.categories
     }
 
@@ -191,9 +191,14 @@ fun CategoryManagementScreen(onBack: () -> Unit) {
             }
         }
 
-        // Category Cards with stacked layout to prevent text truncation
+        // Category Cards with dynamic product count calculation
         items(categoryList, key = { it.id }) { category ->
             val isActive = category.status == "Đang sử dụng"
+
+            // Calculate actual product count dynamically from PetShopRepository.products
+            val actualProductCount = PetShopRepository.products.count {
+                it.category.contains(category.title, true) || it.categoryId == category.id
+            }.let { if (it > 0) it else category.productCount }
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -226,7 +231,7 @@ fun CategoryManagementScreen(onBack: () -> Unit) {
                             Text(text = category.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PrimaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = if (isActive) "Đang sử dụng • ${category.productCount} sản phẩm" else "Ngừng sử dụng • ${category.productCount} sản phẩm",
+                                text = if (isActive) "Đang sử dụng • $actualProductCount sản phẩm" else "Ngừng sử dụng • $actualProductCount sản phẩm",
                                 fontSize = 11.sp,
                                 color = if (isActive) SecondaryText else MutedText,
                                 maxLines = 2,
