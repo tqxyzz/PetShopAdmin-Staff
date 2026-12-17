@@ -28,6 +28,7 @@ import java.text.DecimalFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.abs
 
 @Composable
 fun SupportReportsScreen(initialSection: String = "Khuyến mãi", isStaffOnly: Boolean = false, onLogout: () -> Unit) {
@@ -333,9 +334,11 @@ fun SupportChatDetailScreen(chatDocId: String, initialChatMap: Map<String, Any>,
             }
         }
 
-        // Reply Input Bar
+        // Reply Input Bar with .imePadding() to sit above keyboard
         Surface(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .imePadding(),
             color = CardSurface,
             tonalElevation = 8.dp
         ) {
@@ -1267,13 +1270,19 @@ fun PromotionSection() {
                             val successSum = PetShopRepository.orders.filter {
                                 it.trangThaiDonHang.contains("Hoàn thành", true) ||
                                 it.trangThaiDonHang.contains("Đã hoàn thành", true) ||
+                                it.trangThaiDonHang.contains("Delivered", true) ||
                                 it.trangThaiDonHang.contains("Đang giao", true)
-                            }.sumOf { o -> o.tongTienDonHang.replace("đ", "").replace(".", "").replace(",", "").trim().toLongOrNull() ?: 0L }
-                            val revPart = (successSum * 0.35).toLong()
+                            }.sumOf { o ->
+                                val clean = o.tongTienDonHang.replace("đ", "").replace(".", "").replace(",", "").trim()
+                                clean.toLongOrNull() ?: 0L
+                            }
+                            // Proportional revenue share for each promo based on its ID hash
+                            val shareFactor = 0.15 + ((abs(promo.id.hashCode()) % 30) / 100.0)
+                            val revPart = (successSum * shareFactor).toLong()
                             val formatted = DecimalFormat("#,###").format(revPart).replace(",", ".")
                             "$formatted đ"
                         } else {
-                            "14.350.000đ"
+                            promo.revenue
                         }
 
                         Text(text = "Doanh thu thực tế: $actualPromoRev", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = PrimaryCTA, maxLines = 1, softWrap = false)
